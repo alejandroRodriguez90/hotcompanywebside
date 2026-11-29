@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { Gift, X, ArrowRight, Sparkles } from 'lucide-react';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
-import { Button } from './Button';
+import { RegisterGlassCta } from './RegisterGlassCta';
 
 interface IncentiveModalProps {
   isOpen: boolean;
@@ -273,20 +273,19 @@ export const IncentiveModal: React.FC<IncentiveModalProps> = ({ isOpen, onClose 
                 Continúa con tu registro para reclamarlos
               </p>
 
-              {/* CTA principal */}
-              <Button
-                type="button"
-                variant="primary"
-                size="lg"
-                isFullWidth
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleClaim();
-                }}
-                icon={<ArrowRight className="w-4 h-4" strokeWidth={1.75} />}
+              {/* CTA principal — mismo diseño glass que "Regístrate hoy" */}
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="w-full"
               >
-                Reclamar ahora
-              </Button>
+                <RegisterGlassCta
+                  onClick={handleClaim}
+                  heartbeatActive={!reducedMotion}
+                  fullWidth
+                  label="Reclamar ahora"
+                  icon={<ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} />}
+                />
+              </div>
 
               {/* Nota aclaratoria */}
               <p className="mt-4 font-sans text-xs text-[#A89F98]/85 leading-relaxed">

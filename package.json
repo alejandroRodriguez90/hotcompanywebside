@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "sync:landing": "cd ../Firma-React && npm run build -- --base=/desarrollo/ && rm -rf ../hotcompany.webside/public/desarrollo && cp -R dist ../hotcompany.webside/public/desarrollo && cd ../hotcompany.webside && rm -f public/desarrollo/_headers public/desarrollo/robots.txt public/desarrollo/sitemap.xml public/desarrollo/vite.svg",
+    "sync:landing": "cd ../Firma-React && npm run build && rm -rf ../hotcompany.webside/public/Alejandro_Rodriguez && cp -R dist ../hotcompany.webside/public/Alejandro_Rodriguez && cd ../hotcompany.webside && rm -f public/Alejandro_Rodriguez/_headers public/Alejandro_Rodriguez/robots.txt public/Alejandro_Rodriguez/sitemap.xml public/Alejandro_Rodriguez/vite.svg",
     "package": "rm -f dist/videos/hero-plexus.mp4 dist/videos/hero-poster.jpg && cd dist && zip -r ../hotcompany-dist.zip . -x '*.DS_Store' && cd .. && unzip -l hotcompany-dist.zip | grep -c htaccess"
   },
   "dependencies": {

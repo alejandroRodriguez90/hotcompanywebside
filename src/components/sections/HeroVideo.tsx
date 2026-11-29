@@ -11,6 +11,7 @@ export const HeroVideo: React.FC<HeroVideoProps> = ({ containerRef }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
+  const [posterVisible, setPosterVisible] = useState(true);
   const [isDataSaver] = useState(() => {
     if (typeof navigator !== 'undefined') {
       const conn = (navigator as unknown as { connection?: { saveData?: boolean } }).connection;
@@ -91,7 +92,7 @@ export const HeroVideo: React.FC<HeroVideoProps> = ({ containerRef }) => {
       >
         {shouldDisableVideo ? (
           <img
-            src={selectedVideo.poster || '/videos/hero-poster.jpg'}
+            src={selectedVideo.poster || '/videos/hero-poster.webp'}
             alt=""
             className={isTintNone ? 'w-full h-full object-cover opacity-75 sm:opacity-90' : 'w-full h-full object-cover opacity-35 sm:opacity-55'}
             style={
@@ -109,7 +110,8 @@ export const HeroVideo: React.FC<HeroVideoProps> = ({ containerRef }) => {
             loop
             playsInline
             preload="metadata"
-            poster={selectedVideo.poster || '/videos/hero-poster.jpg'}
+            poster={selectedVideo.poster || '/videos/hero-poster.webp'}
+            onLoadedData={() => setPosterVisible(false)}
             className={isTintNone ? 'w-full h-full object-cover opacity-75 sm:opacity-90' : 'w-full h-full object-cover opacity-35 sm:opacity-55'}
             style={
               isTintNone
@@ -120,6 +122,29 @@ export const HeroVideo: React.FC<HeroVideoProps> = ({ containerRef }) => {
             {selectedVideo.webm && <source src={selectedVideo.webm} type="video/webm" />}
             <source src={selectedVideo.mp4} type="video/mp4" />
           </video>
+        )}
+
+        {/* LCP poster: imagen con fetchpriority="high" para que el preload scanner
+            la priorice. Se oculta una vez el video tiene datos, evitando un flash.
+            Visible solo mientras el video está cargando (modo normal, no data-saver). */}
+        {!shouldDisableVideo && posterVisible && (
+          <img
+            src={selectedVideo.poster || '/videos/hero-poster.webp'}
+            alt=""
+            aria-hidden="true"
+            fetchPriority="high"
+            loading="eager"
+            decoding="async"
+            className={
+              'absolute inset-0 w-full h-full object-cover pointer-events-none select-none ' +
+              (isTintNone ? 'opacity-75 sm:opacity-90' : 'opacity-35 sm:opacity-55')
+            }
+            style={
+              isTintNone
+                ? { filter: 'brightness(1.08) contrast(1.06) saturate(1.1)' }
+                : { filter: 'sepia(80%) saturate(340%) hue-rotate(345deg) brightness(0.9)' }
+            }
+          />
         )}
 
         {/* Capa de tinte cálido complementaria para fundir tonos fríos a la paleta naranja/rojo */}

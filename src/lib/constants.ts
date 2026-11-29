@@ -104,14 +104,14 @@ export const HERO_VIDEOS: HeroVideoOption[] = [
     id: 'hc1',
     name: 'Hot Company (Principal)',
     mp4: '/videos/hero-hc1.mp4',
-    poster: '/videos/hero-hc1-poster.jpg',
+    poster: '/videos/hero-hc1-poster.webp',
     tint: 'none',
   },
   {
     id: 'hero-plexus',
     name: 'Plexus Digital',
     mp4: '/videos/hero-plexus.mp4',
-    poster: '/videos/hero-poster.jpg',
+    poster: '/videos/hero-poster.webp',
     tint: 'brand',
   },
 ];

@@ -14,11 +14,11 @@ export default defineConfig({
     tailwindcss(),
     react(),
     {
-      name: 'serve-desarrollo-static-index',
+      name: 'serve-alejandro-static-index',
       configureServer(server) {
         server.middlewares.use((req, _res, next) => {
-          if (req.url === '/desarrollo' || req.url === '/desarrollo/') {
-            req.url = '/desarrollo/index.html';
+          if (req.url === '/Alejandro_Rodriguez' || req.url === '/Alejandro_Rodriguez/') {
+            req.url = '/Alejandro_Rodriguez/index.html';
           }
           next();
         });
