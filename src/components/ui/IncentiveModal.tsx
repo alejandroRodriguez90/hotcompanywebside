@@ -204,14 +204,6 @@ export const IncentiveModal: React.FC<IncentiveModalProps> = ({ isOpen, onClose 
                     ? undefined
                     : {
                         y: [0, -7, 0, -3, 0, 0],
-                        boxShadow: [
-                          '0 0 0px rgba(255,106,19,0)',
-                          '0 8px 26px rgba(255,106,19,0.38)',
-                          '0 0 4px rgba(255,106,19,0.12)',
-                          '0 6px 20px rgba(255,176,32,0.28)',
-                          '0 0 0px rgba(255,106,19,0)',
-                          '0 0 0px rgba(255,106,19,0)',
-                        ],
                       }
                 }
                 transition={

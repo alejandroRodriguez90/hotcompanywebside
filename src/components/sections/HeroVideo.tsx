@@ -12,6 +12,9 @@ export const HeroVideo: React.FC<HeroVideoProps> = ({ containerRef }) => {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
   const [posterVisible, setPosterVisible] = useState(true);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 640 : false
+  );
   const [isDataSaver] = useState(() => {
     if (typeof navigator !== 'undefined') {
       const conn = (navigator as unknown as { connection?: { saveData?: boolean } }).connection;
@@ -41,6 +44,12 @@ export const HeroVideo: React.FC<HeroVideoProps> = ({ containerRef }) => {
   });
 
   const y = useTransform(scrollYProgress, [0, 1], ['0%', '18%']);
+
+  useEffect(() => {
+    const checkViewport = () => setIsMobile(window.innerWidth < 640);
+    window.addEventListener('resize', checkViewport, { passive: true });
+    return () => window.removeEventListener('resize', checkViewport);
+  }, []);
 
   // Pause video when Hero leaves the viewport (IntersectionObserver)
   useEffect(() => {
@@ -114,9 +123,11 @@ export const HeroVideo: React.FC<HeroVideoProps> = ({ containerRef }) => {
             onLoadedData={() => setPosterVisible(false)}
             className={isTintNone ? 'w-full h-full object-cover opacity-75 sm:opacity-90' : 'w-full h-full object-cover opacity-35 sm:opacity-55'}
             style={
-              isTintNone
-                ? { filter: 'brightness(1.08) contrast(1.06) saturate(1.1)' }
-                : { filter: 'sepia(80%) saturate(340%) hue-rotate(345deg) brightness(0.9)' }
+              isMobile
+                ? undefined
+                : isTintNone
+                  ? { filter: 'brightness(1.08) contrast(1.06) saturate(1.1)' }
+                  : { filter: 'sepia(80%) saturate(340%) hue-rotate(345deg) brightness(0.9)' }
             }
           >
             {selectedVideo.webm && <source src={selectedVideo.webm} type="video/webm" />}
@@ -140,9 +151,11 @@ export const HeroVideo: React.FC<HeroVideoProps> = ({ containerRef }) => {
               (isTintNone ? 'opacity-75 sm:opacity-90' : 'opacity-35 sm:opacity-55')
             }
             style={
-              isTintNone
-                ? { filter: 'brightness(1.08) contrast(1.06) saturate(1.1)' }
-                : { filter: 'sepia(80%) saturate(340%) hue-rotate(345deg) brightness(0.9)' }
+              isMobile
+                ? undefined
+                : isTintNone
+                  ? { filter: 'brightness(1.08) contrast(1.06) saturate(1.1)' }
+                  : { filter: 'sepia(80%) saturate(340%) hue-rotate(345deg) brightness(0.9)' }
             }
           />
         )}

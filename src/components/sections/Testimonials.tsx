@@ -1,74 +1,34 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'motion/react';
-import { ChevronLeft, ChevronRight, Quote } from 'lucide-react';
+import { Pause, Play, Quote } from 'lucide-react';
 import { TESTIMONIALS, TESTIMONIALS_CONTENT } from '../../lib/constants';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 
-const AUTOPLAY_INTERVAL = 5500;
-
 export const Testimonials: React.FC = () => {
   const reducedMotion = useReducedMotion();
-  const [current, setCurrent] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-  const [isFocused, setIsFocused] = useState(false);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const [isInView, setIsInView] = useState(true);
+  const [isInteracting, setIsInteracting] = useState(false);
+  const [isUserPaused, setIsUserPaused] = useState(false);
   const [imgErrors, setImgErrors] = useState<Set<string>>(new Set());
-  const [viewportMode, setViewportMode] = useState<'mobile' | 'tablet' | 'desktop'>(() => {
-    if (typeof window === 'undefined') return 'desktop';
-    if (window.innerWidth < 640) return 'mobile';
-    if (window.innerWidth < 1024) return 'tablet';
-    return 'desktop';
-  });
 
+  // Pausar animación cuando la sección sale del viewport
   useEffect(() => {
-    const checkViewport = () => {
-      if (window.innerWidth < 640) {
-        setViewportMode('mobile');
-      } else if (window.innerWidth < 1024) {
-        setViewportMode('tablet');
-      } else {
-        setViewportMode('desktop');
-      }
-    };
-    checkViewport();
-    window.addEventListener('resize', checkViewport, { passive: true });
-    return () => window.removeEventListener('resize', checkViewport);
-  }, []);
+    const el = wrapperRef.current;
+    if (!el || reducedMotion) return;
 
-  const total = TESTIMONIALS.length;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        setIsInView(entry.isIntersecting);
+      },
+      { threshold: 0.05 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [reducedMotion]);
 
-  const goTo = useCallback(
-    (index: number) => {
-      setCurrent((index + total) % total);
-    },
-    [total]
-  );
-
-  const next = useCallback(() => goTo(current + 1), [current, goTo]);
-  const prev = useCallback(() => goTo(current - 1), [current, goTo]);
-
-  // Autoplay (5.5s, pausado en hover, focus o prefers-reduced-motion)
-  useEffect(() => {
-    if (reducedMotion || isPaused || isFocused) return;
-
-    const timer = setInterval(() => {
-      next();
-    }, AUTOPLAY_INTERVAL);
-
-    return () => clearInterval(timer);
-  }, [next, isPaused, isFocused, reducedMotion]);
-
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'ArrowLeft') {
-      e.preventDefault();
-      prev();
-    } else if (e.key === 'ArrowRight') {
-      e.preventDefault();
-      next();
-    }
-  };
-
-  const isMobile = viewportMode === 'mobile';
-  const stepX = isMobile ? 390 : viewportMode === 'tablet' ? 468 : 550;
+  const isPaused = reducedMotion || !isInView || isInteracting || isUserPaused;
+  const items = reducedMotion ? TESTIMONIALS : [...TESTIMONIALS, ...TESTIMONIALS];
 
   return (
     <section
@@ -133,22 +93,28 @@ export const Testimonials: React.FC = () => {
           </motion.p>
         </div>
 
-        {/* Carrusel Plano Horizontal */}
+        {/* Motion Row — Carrusel continuo horizontal */}
         <div
+          ref={wrapperRef}
           role="region"
           aria-roledescription="carrusel"
           aria-label="Testimonios de hoteles aliados y workers"
-          tabIndex={0}
-          onKeyDown={handleKeyDown}
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-          onFocus={() => setIsFocused(true)}
-          onBlur={() => setIsFocused(false)}
-          className="outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A13] rounded-[32px]"
+          onMouseEnter={() => setIsInteracting(true)}
+          onMouseLeave={() => setIsInteracting(false)}
+          onFocus={() => setIsInteracting(true)}
+          onBlur={() => setIsInteracting(false)}
+          onPointerDown={() => setIsInteracting(true)}
+          onPointerUp={() => setIsInteracting(false)}
+          onPointerCancel={() => setIsInteracting(false)}
+          onTouchStart={() => setIsInteracting(true)}
+          onTouchEnd={() => setIsInteracting(false)}
+          className="outline-none"
         >
-          {/* Pista horizontal con desvanecido lateral suave */}
+          {/* Contenedor con desvanecido lateral suave (o scroll manual en reduced-motion) */}
           <div
-            className="relative w-full min-h-[420px] sm:min-h-[470px] flex items-center justify-center overflow-hidden"
+            className={`relative w-full ${
+              reducedMotion ? 'overflow-x-auto snap-x snap-mandatory pb-2' : 'overflow-hidden'
+            }`}
             style={{
               maskImage:
                 'linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)',
@@ -156,61 +122,32 @@ export const Testimonials: React.FC = () => {
                 'linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)',
             }}
           >
-            <div className="relative w-[calc(100vw-2rem)] max-w-[370px] sm:max-w-none sm:w-[460px] md:w-[540px] min-h-[380px] sm:min-h-[430px] flex items-center justify-center">
-              {TESTIMONIALS.map((item, idx) => {
-                let diff = idx - current;
-                while (diff > total / 2) diff -= total;
-                while (diff < -total / 2) diff += total;
-
-                const absDiff = Math.abs(diff);
-                const isActive = diff === 0;
-                const isHidden = absDiff > 1;
+            <div
+              className={`flex items-stretch gap-5 sm:gap-6 w-max ${
+                reducedMotion ? 'px-4' : 'pr-5 sm:pr-6 testimonials-motion-track'
+              }`}
+              style={
+                reducedMotion
+                  ? undefined
+                  : { animationPlayState: isPaused ? 'paused' : 'running' }
+              }
+            >
+              {items.map((item, idx) => {
+                const isDuplicate = !reducedMotion && idx >= TESTIMONIALS.length;
                 const isHotel = item.type === 'hotel';
-
-                const translateX = isHidden ? (Math.sign(diff) || 1) * (stepX * 1.5) : diff * stepX;
-                const scale = isActive ? 1 : isHidden ? 0.86 : 0.92;
-                const opacity = isActive ? 1 : isHidden ? 0 : 0.6;
-                const zIndex = isActive ? 30 : isHidden ? 0 : 10;
-
-                const transformValue = reducedMotion
-                  ? 'none'
-                  : `translate3d(${translateX}px, 0, 0) scale(${scale})`;
 
                 return (
                   <article
-                    key={`${item.name}-${item.role}`}
-                    onClick={() => {
-                      if (!isActive && !isHidden) goTo(idx);
-                    }}
-                    aria-hidden={!isActive}
-                    className="absolute inset-0 select-none"
-                    style={{
-                      transform: transformValue,
-                      opacity: reducedMotion ? (isActive ? 1 : 0) : opacity,
-                      zIndex,
-                      visibility: reducedMotion
-                        ? isActive
-                          ? 'visible'
-                          : 'hidden'
-                        : isHidden
-                          ? 'hidden'
-                          : 'visible',
-                      display: reducedMotion && !isActive ? 'none' : 'block',
-                      pointerEvents: isHidden || (reducedMotion && !isActive) ? 'none' : 'auto',
-                      cursor: isActive ? 'default' : 'pointer',
-                      transition: reducedMotion
-                        ? 'none'
-                        : 'transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease',
-                      willChange: reducedMotion ? 'auto' : 'transform, opacity',
-                    }}
+                    key={`${item.name}-${idx}`}
+                    aria-hidden={isDuplicate}
+                    className="w-[300px] sm:w-[380px] md:w-[440px] shrink-0 select-none snap-center"
                   >
                     {/* Tarjeta "glass negro moderno" flotando sobre blanco */}
                     <div
                       className="relative w-full h-full min-h-[380px] sm:min-h-[430px] rounded-[32px] p-8 sm:p-11 overflow-hidden flex flex-col justify-between gap-7"
                       style={{
-                        boxShadow: isActive
-                          ? '0 28px 60px -16px rgba(10,10,11,0.42), 0 12px 24px -8px rgba(10,10,11,0.24)'
-                          : '0 18px 40px -14px rgba(10,10,11,0.30), 0 8px 16px -6px rgba(10,10,11,0.18)',
+                        boxShadow:
+                          '0 24px 52px -16px rgba(10,10,11,0.36), 0 10px 20px -8px rgba(10,10,11,0.20)',
                       }}
                     >
                       {/* z-index 0: Anillo exterior — técnica exacta store button */}
@@ -316,49 +253,43 @@ export const Testimonials: React.FC = () => {
             </div>
           </div>
 
-          {/* Controles: flechas y puntos (recoloreados para fondo blanco) */}
-          <div className="mt-10 flex items-center justify-center gap-4">
-            <button
-              type="button"
-              onClick={prev}
-              aria-label="Testimonio anterior"
-              className="w-10 h-10 rounded-full border border-black/15 bg-black/[0.04] flex items-center justify-center text-[#0A0A0B] hover:border-[#FF6A13] hover:text-[#E10600] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A13]"
-            >
-              <ChevronLeft className="w-4 h-4" strokeWidth={1.75} />
-            </button>
-
-            <div className="flex items-center gap-2" role="tablist" aria-label="Testimonios">
-              {TESTIMONIALS.map((item, idx) => {
-                const active = idx === current;
-                return (
-                  <button
-                    key={`${item.name}-${idx}`}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    aria-label={`Ver testimonio de ${item.name}`}
-                    onClick={() => goTo(idx)}
-                    className={`h-2 rounded-full transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A13] ${
-                      active
-                        ? 'w-7 bg-gradient-to-r from-[#E10600] via-[#FF6A13] to-[#FFB020]'
-                        : 'w-2 bg-black/20 hover:bg-black/40'
-                    }`}
-                  />
-                );
-              })}
+          {/* Control discreto de Pausa / Reanudar para lectura cómoda */}
+          {!reducedMotion && (
+            <div className="mt-8 flex items-center justify-center">
+              <button
+                type="button"
+                onClick={() => setIsUserPaused((prev) => !prev)}
+                aria-pressed={isUserPaused}
+                aria-label={isUserPaused ? 'Reanudar testimonios' : 'Pausar testimonios'}
+                className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-black/[0.04] px-4 py-1.5 font-mono text-[11px] uppercase tracking-wider text-[#0A0A0B] hover:border-[#FF6A13] hover:text-[#E10600] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A13]"
+              >
+                {isUserPaused ? (
+                  <>
+                    <Play className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                    Reanudar
+                  </>
+                ) : (
+                  <>
+                    <Pause className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                    Pausar
+                  </>
+                )}
+              </button>
             </div>
-
-            <button
-              type="button"
-              onClick={next}
-              aria-label="Siguiente testimonio"
-              className="w-10 h-10 rounded-full border border-black/15 bg-black/[0.04] flex items-center justify-center text-[#0A0A0B] hover:border-[#FF6A13] hover:text-[#E10600] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A13]"
-            >
-              <ChevronRight className="w-4 h-4" strokeWidth={1.75} />
-            </button>
-          </div>
+          )}
         </div>
       </div>
+
+      <style>{`
+        @keyframes testimonials-marquee {
+          0% { transform: translate3d(0, 0, 0); }
+          100% { transform: translate3d(-50%, 0, 0); }
+        }
+        .testimonials-motion-track {
+          animation: testimonials-marquee 40s linear infinite;
+          will-change: transform;
+        }
+      `}</style>
     </section>
   );
 };

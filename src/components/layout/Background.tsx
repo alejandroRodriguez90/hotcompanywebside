@@ -13,29 +13,25 @@ export const Background: React.FC = () => {
     >
       {/* Orbe primario rojo — superior izquierda */}
       <div
-        className="absolute -top-[30%] -left-[15%] w-[75vw] h-[75vw] max-w-[900px] max-h-[900px] rounded-full will-change-transform"
+        className="bg-orb-1 absolute -top-[30%] -left-[15%] w-[75vw] h-[75vw] max-w-[900px] max-h-[900px] rounded-full sm:will-change-transform"
         style={{
           background: 'radial-gradient(circle, rgba(225,6,0,0.55) 0%, rgba(255,106,19,0.2) 45%, transparent 72%)',
-          filter: 'blur(110px)',
           opacity: 0.28,
-          animation: 'orb1 18s ease-in-out infinite',
         }}
       />
 
       {/* Orbe naranja/ámbar — centro derecha */}
       <div
-        className="absolute top-[30%] -right-[20%] w-[65vw] h-[65vw] max-w-[800px] max-h-[800px] rounded-full will-change-transform"
+        className="bg-orb-2 absolute top-[30%] -right-[20%] w-[65vw] h-[65vw] max-w-[800px] max-h-[800px] rounded-full sm:will-change-transform"
         style={{
           background: 'radial-gradient(circle, rgba(255,106,19,0.55) 0%, rgba(255,176,32,0.22) 40%, transparent 68%)',
-          filter: 'blur(130px)',
           opacity: 0.22,
-          animation: 'orb2 22s ease-in-out infinite 3s',
         }}
       />
 
-      {/* Orbe ámbar — inferior izquierda */}
+      {/* Orbe ámbar — inferior izquierda (solo >= sm) */}
       <div
-        className="absolute -bottom-[25%] left-[15%] w-[70vw] h-[70vw] max-w-[850px] max-h-[850px] rounded-full will-change-transform"
+        className="hidden sm:block absolute -bottom-[25%] left-[15%] w-[70vw] h-[70vw] max-w-[850px] max-h-[850px] rounded-full will-change-transform"
         style={{
           background: 'radial-gradient(circle, rgba(255,176,32,0.45) 0%, rgba(225,6,0,0.12) 50%, transparent 72%)',
           filter: 'blur(140px)',
@@ -44,9 +40,9 @@ export const Background: React.FC = () => {
         }}
       />
 
-      {/* Orbe rojo adicional — centro superior */}
+      {/* Orbe rojo adicional — centro superior (solo >= sm) */}
       <div
-        className="absolute top-[10%] left-[40%] w-[45vw] h-[45vw] max-w-[600px] max-h-[600px] rounded-full will-change-transform"
+        className="hidden sm:block absolute top-[10%] left-[40%] w-[45vw] h-[45vw] max-w-[600px] max-h-[600px] rounded-full will-change-transform"
         style={{
           background: 'radial-gradient(circle, rgba(225,6,0,0.3) 0%, transparent 65%)',
           filter: 'blur(100px)',
@@ -55,9 +51,9 @@ export const Background: React.FC = () => {
         }}
       />
 
-      {/* Forma del dado translúcida flotante */}
+      {/* Forma del dado translúcida flotante (solo >= sm) */}
       <div
-        className="absolute top-[20%] right-[10%] w-40 h-40 rounded-3xl opacity-[0.04] will-change-transform"
+        className="hidden sm:block absolute top-[20%] right-[10%] w-40 h-40 rounded-3xl opacity-[0.04] will-change-transform"
         style={{
           background: 'linear-gradient(135deg, rgba(255,106,19,0.5) 0%, rgba(225,6,0,0.5) 100%)',
           border: '1px solid rgba(255,176,32,0.3)',
@@ -88,9 +84,9 @@ export const Background: React.FC = () => {
         }}
       />
 
-      {/* Grano de ruido (SVG feTurbulence) */}
+      {/* Grano de ruido (SVG feTurbulence, solo >= sm para ahorrar composición en móvil) */}
       <div
-        className="absolute inset-0 opacity-[0.038] mix-blend-overlay pointer-events-none"
+        className="hidden sm:block absolute inset-0 opacity-[0.038] mix-blend-overlay pointer-events-none"
         style={{
           backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`,
           backgroundSize: '200px 200px',
@@ -98,6 +94,12 @@ export const Background: React.FC = () => {
       />
 
       <style>{`
+        .bg-orb-1 { filter: blur(64px); animation: none; }
+        .bg-orb-2 { filter: blur(72px); animation: none; }
+        @media (min-width: 640px) {
+          .bg-orb-1 { filter: blur(110px); animation: orb1 18s ease-in-out infinite; }
+          .bg-orb-2 { filter: blur(130px); animation: orb2 22s ease-in-out infinite 3s; }
+        }
         @keyframes orb1 {
           0%, 100% { transform: translate(0, 0) scale(1); }
           33% { transform: translate(5%, 8%) scale(1.08); }

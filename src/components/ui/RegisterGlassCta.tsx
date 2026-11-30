@@ -30,14 +30,6 @@ export const RegisterGlassCta: React.FC<RegisterGlassCtaProps> = ({
         heartbeatActive
           ? {
               scale: [1, peakScale, 1, peakScale, 1, 1],
-              boxShadow: [
-                '0 0 0px   rgba(225,6,0,0), 0 8px 16px -4px rgba(255,106,19,0.38)',
-                '0 0 10px  rgba(225,6,0,0.30), 0 8px 16px -4px rgba(255,106,19,0.45)',
-                '0 0 4px   rgba(225,6,0,0.10), 0 8px 16px -4px rgba(255,106,19,0.38)',
-                '0 0 12px  rgba(255,106,19,0.35), 0 8px 16px -4px rgba(255,106,19,0.48)',
-                '0 0 0px   rgba(255,106,19,0), 0 8px 16px -4px rgba(255,106,19,0.38)',
-                '0 0 0px   rgba(255,106,19,0), 0 8px 16px -4px rgba(255,106,19,0.38)',
-              ],
             }
           : undefined
       }
@@ -52,13 +44,32 @@ export const RegisterGlassCta: React.FC<RegisterGlassCtaProps> = ({
           : undefined
       }
       style={{
+        position: 'relative',
         borderRadius: '9999px',
         width: fullWidth ? '100%' : undefined,
-        boxShadow: !heartbeatActive
-          ? '0 8px 16px -4px rgba(255,106,19,0.38)'
-          : undefined,
+        boxShadow: '0 8px 16px -4px rgba(255,106,19,0.38)',
       }}
     >
+      {/* Halo GPU-composited (solo opacity) para evitar repaints de boxShadow en bucle */}
+      {heartbeatActive && (
+        <motion.span
+          aria-hidden="true"
+          animate={{ opacity: [0, 0.85, 0.25, 1, 0, 0] }}
+          transition={{
+            duration: 2.8,
+            repeat: Infinity,
+            ease: 'easeInOut',
+            times: [0, 0.10, 0.18, 0.28, 0.36, 1],
+          }}
+          style={{
+            position: 'absolute',
+            inset: 0,
+            borderRadius: '9999px',
+            pointerEvents: 'none',
+            boxShadow: '0 0 12px rgba(255,106,19,0.42), 0 0 8px rgba(225,6,0,0.28)',
+          }}
+        />
+      )}
       {/*
         Capas del botón "full glossy" (orden explícito de z-index):
         - z-index 0: span-ring (borde de cristal de 1.5px con gradiente de marca)

@@ -38,8 +38,7 @@ export const Hero: React.FC = () => {
             initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-col items-center text-center lg:items-start lg:text-left min-w-0"
-            style={{ maxWidth: '92%' }}
+            className="flex flex-col items-center text-center lg:items-start lg:text-left min-w-0 w-full lg:max-w-[92%]"
           >
             {/* Tag */}
             <div className="inline-flex items-center gap-2 glass rounded-full px-4 py-1.5 mb-6">

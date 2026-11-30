@@ -152,9 +152,13 @@ export function App() {
   const reducedMotion = useReducedMotion();
   const [loaderComplete, setLoaderComplete] = useState(false);
 
-  // Inicializar Lenis para scroll suave global sincronizado
+  // Inicializar Lenis para scroll suave global sincronizado (solo desktop no táctil)
   useEffect(() => {
-    if (reducedMotion) {
+    const isTouchOrSmall =
+      typeof window !== 'undefined' &&
+      (window.innerWidth < 768 || window.matchMedia('(pointer: coarse)').matches);
+
+    if (reducedMotion || isTouchOrSmall) {
       setActiveLenis(null);
       return;
     }
