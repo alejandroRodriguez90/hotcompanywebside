@@ -68,7 +68,7 @@ export const Testimonials: React.FC = () => {
   };
 
   const isMobile = viewportMode === 'mobile';
-  const stepX = isMobile ? 240 : viewportMode === 'tablet' ? 300 : 430;
+  const stepX = isMobile ? 390 : viewportMode === 'tablet' ? 468 : 550;
 
   return (
     <section
@@ -133,7 +133,7 @@ export const Testimonials: React.FC = () => {
           </motion.p>
         </div>
 
-        {/* Carrusel 3D Curvo */}
+        {/* Carrusel Plano Horizontal */}
         <div
           role="region"
           aria-roledescription="carrusel"
@@ -146,18 +146,17 @@ export const Testimonials: React.FC = () => {
           onBlur={() => setIsFocused(false)}
           className="outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A13] rounded-[32px]"
         >
-          {/* Escenario 3D */}
+          {/* Pista horizontal con desvanecido lateral suave */}
           <div
-            className="relative w-full min-h-[440px] sm:min-h-[490px] flex items-center justify-center overflow-visible"
+            className="relative w-full min-h-[420px] sm:min-h-[470px] flex items-center justify-center overflow-hidden"
             style={{
-              perspective: isMobile ? '800px' : '1200px',
-              perspectiveOrigin: '50% 50%',
+              maskImage:
+                'linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)',
+              WebkitMaskImage:
+                'linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)',
             }}
           >
-            <div
-              className="relative w-[calc(100vw-2rem)] max-w-[370px] sm:max-w-none sm:w-[460px] md:w-[540px] min-h-[380px] sm:min-h-[430px] flex items-center justify-center"
-              style={{ transformStyle: 'preserve-3d' }}
-            >
+            <div className="relative w-[calc(100vw-2rem)] max-w-[370px] sm:max-w-none sm:w-[460px] md:w-[540px] min-h-[380px] sm:min-h-[430px] flex items-center justify-center">
               {TESTIMONIALS.map((item, idx) => {
                 let diff = idx - current;
                 while (diff > total / 2) diff -= total;
@@ -168,17 +167,14 @@ export const Testimonials: React.FC = () => {
                 const isHidden = absDiff > 1;
                 const isHotel = item.type === 'hotel';
 
-                const translateX = isHidden ? (Math.sign(diff) || 1) * (stepX * 1.45) : diff * stepX;
-                const translateY = isActive ? 0 : 14;
-                const translateZ = isActive ? 0 : isHidden ? -280 : -170;
-                const rotateY = isActive ? 0 : diff > 0 ? -15 : 15;
-                const scale = isActive ? 1 : isHidden ? 0.68 : 0.84;
-                const opacity = isActive ? 1 : isHidden ? 0 : 0.78;
+                const translateX = isHidden ? (Math.sign(diff) || 1) * (stepX * 1.5) : diff * stepX;
+                const scale = isActive ? 1 : isHidden ? 0.86 : 0.92;
+                const opacity = isActive ? 1 : isHidden ? 0 : 0.6;
                 const zIndex = isActive ? 30 : isHidden ? 0 : 10;
 
                 const transformValue = reducedMotion
                   ? 'none'
-                  : `translate3d(${translateX}px, ${translateY}px, ${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`;
+                  : `translate3d(${translateX}px, 0, 0) scale(${scale})`;
 
                 return (
                   <article
@@ -189,7 +185,6 @@ export const Testimonials: React.FC = () => {
                     aria-hidden={!isActive}
                     className="absolute inset-0 select-none"
                     style={{
-                      transformStyle: 'preserve-3d',
                       transform: transformValue,
                       opacity: reducedMotion ? (isActive ? 1 : 0) : opacity,
                       zIndex,
@@ -205,7 +200,7 @@ export const Testimonials: React.FC = () => {
                       cursor: isActive ? 'default' : 'pointer',
                       transition: reducedMotion
                         ? 'none'
-                        : 'transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease',
+                        : 'transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease',
                       willChange: reducedMotion ? 'auto' : 'transform, opacity',
                     }}
                   >

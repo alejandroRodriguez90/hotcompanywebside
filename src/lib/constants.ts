@@ -43,9 +43,6 @@ export const COMPANY_INFO = {
   name: 'HOT COMPANY S.A.S.',
   nit: '901.188.234-2',
   siteUrl: SITE_URL,
-  // TODO: WhatsApp Business muestra "Cl. 6 Sur # 73B-68, Kennedy"; confirmar cuál es la dirección a publicar (legal vs comercial).
-  address: 'Calle 6 # 68-45, Bogotá D. C.',
-  mapsUrl: 'https://maps.google.com/?q=Calle+6+%23+68-45,+Bogotá',
   city: 'Bogotá D. C., Colombia',
   email: 'info@hotcompany.app',
   phone: '312 661 1763',

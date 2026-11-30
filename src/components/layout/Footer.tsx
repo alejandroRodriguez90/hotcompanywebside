@@ -53,7 +53,7 @@ export const Footer: React.FC = () => {
               </div>
               <div className="flex items-center gap-2.5">
                 <MapPin className="w-3.5 h-3.5 text-[#FFB020] flex-shrink-0" strokeWidth={1.5} />
-                <a href={COMPANY_INFO.mapsUrl} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">{COMPANY_INFO.address}</a>
+                <span>{COMPANY_INFO.city}</span>
               </div>
             </div>
           </div>

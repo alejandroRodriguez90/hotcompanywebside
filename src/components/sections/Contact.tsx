@@ -85,23 +85,17 @@ export const Contact: React.FC = () => {
               </div>
             </a>
 
-            <a
-              href={COMPANY_INFO.mapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-4 group focus-visible:outline-none"
-            >
+            <div className="flex items-center gap-4">
               <div className="w-10 h-10 rounded-xl glass-tint-warm flex items-center justify-center flex-shrink-0">
                 <MapPin className="w-5 h-5 text-[#FFB020]" strokeWidth={1.5} />
               </div>
               <div>
-                <p className="font-mono text-[10px] text-[#A89F98] uppercase tracking-wider">Dirección</p>
-                <p className="font-sans text-sm text-[#F5F1EC] group-hover:text-[#FFB020] transition-colors">
-                  {COMPANY_INFO.address}
+                <p className="font-mono text-[10px] text-[#A89F98] uppercase tracking-wider">Ubicación</p>
+                <p className="font-sans text-sm text-[#F5F1EC]">
+                  {COMPANY_INFO.city}
                 </p>
-                <p className="font-sans text-xs text-[#A89F98]">{COMPANY_INFO.city}</p>
               </div>
-            </a>
+            </div>
           </motion.div>
 
           {/* Columna derecha: WhatsApp + botones de tiendas */}
