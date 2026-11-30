@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'motion/react';
-import { Pause, Play, Quote } from 'lucide-react';
+import { Quote } from 'lucide-react';
 import { TESTIMONIALS, TESTIMONIALS_CONTENT } from '../../lib/constants';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 
@@ -9,7 +9,6 @@ export const Testimonials: React.FC = () => {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const [isInView, setIsInView] = useState(true);
   const [isInteracting, setIsInteracting] = useState(false);
-  const [isUserPaused, setIsUserPaused] = useState(false);
   const [imgErrors, setImgErrors] = useState<Set<string>>(new Set());
 
   // Pausar animación cuando la sección sale del viewport
@@ -27,7 +26,7 @@ export const Testimonials: React.FC = () => {
     return () => io.disconnect();
   }, [reducedMotion]);
 
-  const isPaused = reducedMotion || !isInView || isInteracting || isUserPaused;
+  const isPaused = reducedMotion || !isInView || isInteracting;
   const items = reducedMotion ? TESTIMONIALS : [...TESTIMONIALS, ...TESTIMONIALS];
 
   return (
@@ -101,8 +100,6 @@ export const Testimonials: React.FC = () => {
           aria-label="Testimonios de hoteles aliados y workers"
           onMouseEnter={() => setIsInteracting(true)}
           onMouseLeave={() => setIsInteracting(false)}
-          onFocus={() => setIsInteracting(true)}
-          onBlur={() => setIsInteracting(false)}
           onPointerDown={() => setIsInteracting(true)}
           onPointerUp={() => setIsInteracting(false)}
           onPointerCancel={() => setIsInteracting(false)}
@@ -110,17 +107,11 @@ export const Testimonials: React.FC = () => {
           onTouchEnd={() => setIsInteracting(false)}
           className="outline-none"
         >
-          {/* Contenedor con desvanecido lateral suave (o scroll manual en reduced-motion) */}
+          {/* Contenedor sin desvanecido lateral para entrada/salida limpia */}
           <div
             className={`relative w-full ${
               reducedMotion ? 'overflow-x-auto snap-x snap-mandatory pb-2' : 'overflow-hidden'
             }`}
-            style={{
-              maskImage:
-                'linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)',
-              WebkitMaskImage:
-                'linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)',
-            }}
           >
             <div
               className={`flex items-stretch gap-5 sm:gap-6 w-max ${
@@ -252,31 +243,6 @@ export const Testimonials: React.FC = () => {
               })}
             </div>
           </div>
-
-          {/* Control discreto de Pausa / Reanudar para lectura cómoda */}
-          {!reducedMotion && (
-            <div className="mt-8 flex items-center justify-center">
-              <button
-                type="button"
-                onClick={() => setIsUserPaused((prev) => !prev)}
-                aria-pressed={isUserPaused}
-                aria-label={isUserPaused ? 'Reanudar testimonios' : 'Pausar testimonios'}
-                className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-black/[0.04] px-4 py-1.5 font-mono text-[11px] uppercase tracking-wider text-[#0A0A0B] hover:border-[#FF6A13] hover:text-[#E10600] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A13]"
-              >
-                {isUserPaused ? (
-                  <>
-                    <Play className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-                    Reanudar
-                  </>
-                ) : (
-                  <>
-                    <Pause className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-                    Pausar
-                  </>
-                )}
-              </button>
-            </div>
-          )}
         </div>
       </div>
 
