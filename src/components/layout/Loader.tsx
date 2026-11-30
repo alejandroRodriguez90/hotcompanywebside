@@ -21,15 +21,46 @@ const DICE_BOUNCE_AMPLITUDE_PX = 20;
 const PUMM_DURATION_MS = 300;
 const PUMM_CLOSE_MS = 250;
 
-export const Loader: React.FC<{ onComplete?: () => void }> = ({ onComplete }) => {
+export interface LoaderProps {
+  /** Se ejecuta cuando la animación de salida (exit) ha terminado por completo. */
+  onComplete?: () => void;
+  /** Se ejecuta justo antes de iniciar el exit (al cerrar la barra y completar el remate), ideal para navegar detrás del telón. */
+  onReadyToNavigate?: () => void;
+  /** Duración de la barra 0% -> 100% en ms (modo normal). Por defecto 1800 ms. */
+  durationMs?: number;
+  /** Pausa en 100% antes de iniciar el remate en ms (modo normal). Por defecto 200 ms. */
+  holdMs?: number;
+  /** Etiqueta aria para lectores de pantalla. */
+  ariaLabel?: string;
+}
+
+export const Loader: React.FC<LoaderProps> = ({
+  onComplete,
+  onReadyToNavigate,
+  durationMs = LOAD_DURATION_MS,
+  holdMs = COMPLETE_HOLD_MS,
+  ariaLabel = 'Cargando Hot Company',
+}) => {
   const prefersReducedMotion = useReducedMotion();
 
-  // El callback se guarda en un ref: una identidad inestable en el padre no
+  // Los callbacks se guardan en refs: una identidad inestable en el padre no
   // debe reiniciar el temporizador de carga a mitad del recorrido.
   const onCompleteRef = useRef(onComplete);
   useEffect(() => {
     onCompleteRef.current = onComplete;
   }, [onComplete]);
+
+  const onReadyToNavigateRef = useRef(onReadyToNavigate);
+  useEffect(() => {
+    onReadyToNavigateRef.current = onReadyToNavigate;
+  }, [onReadyToNavigate]);
+
+  const readyNotifiedRef = useRef(false);
+  const notifyReadyToNavigate = useCallback(() => {
+    if (readyNotifiedRef.current) return;
+    readyNotifiedRef.current = true;
+    onReadyToNavigateRef.current?.();
+  }, []);
 
   const completedRef = useRef(false);
   const notifyComplete = useCallback(() => {
@@ -70,7 +101,10 @@ export const Loader: React.FC<{ onComplete?: () => void }> = ({ onComplete }) =>
 
     if (prefersReducedMotion) {
       // Cierre rápido y seguro: sin rebote ni remate animado.
-      closeTimeoutRef.current = window.setTimeout(() => setIsLoading(false), 0);
+      closeTimeoutRef.current = window.setTimeout(() => {
+        notifyReadyToNavigate();
+        setIsLoading(false);
+      }, 0);
       return;
     }
 
@@ -87,8 +121,11 @@ export const Loader: React.FC<{ onComplete?: () => void }> = ({ onComplete }) =>
       ease: 'easeOut',
       times: keyframeTimes,
     });
-    closeTimeoutRef.current = window.setTimeout(() => setIsLoading(false), PUMM_CLOSE_MS);
-  }, [diceScale, diceY, prefersReducedMotion, rawProgress]);
+    closeTimeoutRef.current = window.setTimeout(() => {
+      notifyReadyToNavigate();
+      setIsLoading(false);
+    }, PUMM_CLOSE_MS);
+  }, [diceScale, diceY, notifyReadyToNavigate, prefersReducedMotion, rawProgress]);
 
   useEffect(
     () => () => {
@@ -100,8 +137,8 @@ export const Loader: React.FC<{ onComplete?: () => void }> = ({ onComplete }) =>
   useEffect(() => {
     if (!isLoading) return;
 
-    const duration = prefersReducedMotion ? REDUCED_MOTION_DURATION_MS : LOAD_DURATION_MS;
-    const hold = prefersReducedMotion ? REDUCED_HOLD_MS : COMPLETE_HOLD_MS;
+    const duration = prefersReducedMotion ? REDUCED_MOTION_DURATION_MS : durationMs;
+    const hold = prefersReducedMotion ? REDUCED_HOLD_MS : holdMs;
     const startTime = performance.now();
     let holdTimeout: number | undefined;
 
@@ -121,7 +158,7 @@ export const Loader: React.FC<{ onComplete?: () => void }> = ({ onComplete }) =>
       window.clearInterval(interval);
       if (holdTimeout !== undefined) window.clearTimeout(holdTimeout);
     };
-  }, [isLoading, prefersReducedMotion, finish, rawProgress]);
+  }, [isLoading, prefersReducedMotion, durationMs, holdMs, finish, rawProgress]);
 
   // Vaivén con desaceleración natural: sube y baja suave (seno amortiguado),
   // con una amplitud que se apaga a medida que avanza el loading.
@@ -154,7 +191,7 @@ export const Loader: React.FC<{ onComplete?: () => void }> = ({ onComplete }) =>
           exit={exitAnimation}
           role="status"
           aria-live="polite"
-          aria-label="Cargando Hot Company"
+          aria-label={ariaLabel}
           className="fixed inset-0 z-[99999] bg-[#0A0A0B] flex flex-col items-center justify-center p-6 select-none"
         >
           {/* Ambient glow */}

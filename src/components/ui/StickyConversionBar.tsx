@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, ArrowRight } from 'lucide-react';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useNavigateWithLoader } from '../../context/NavigationPreloaderContext';
 
 const STICKY_MESSAGES = [
   '🎁 Tienes 10.000 Credihots esperando — termina tu registro',
@@ -28,7 +28,7 @@ export const StickyConversionBar: React.FC<StickyConversionBarProps> = ({
   suppressed = false,
   enabled = true,
 }) => {
-  const navigate = useNavigate();
+  const { goToRegister } = useNavigateWithLoader();
   const reducedMotion = useReducedMotion();
 
   const [messageIndex, setMessageIndex] = useState(0);
@@ -71,11 +71,11 @@ export const StickyConversionBar: React.FC<StickyConversionBarProps> = ({
     setMessageIndex((prev) => (prev + 1) % STICKY_MESSAGES.length);
   };
 
-  const handleNavigate = () => {
+  const handleNavigate = (event?: React.MouseEvent | React.KeyboardEvent) => {
     setIsHovered(false);
     setIsFocused(false);
     setIsVisible(false);
-    navigate('/registro');
+    goToRegister({ event });
   };
 
   const currentMessage = STICKY_MESSAGES[messageIndex];
@@ -101,11 +101,10 @@ export const StickyConversionBar: React.FC<StickyConversionBarProps> = ({
             role="button"
             tabIndex={0}
             aria-label={`${currentMessage}. Ir a registro`}
-            onClick={handleNavigate}
+            onClick={(e) => handleNavigate(e)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                handleNavigate();
+                handleNavigate(e);
               }
             }}
             onMouseEnter={() => setIsHovered(true)}

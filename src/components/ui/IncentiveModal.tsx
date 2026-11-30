@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useId, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { Gift, X, ArrowRight, Sparkles } from 'lucide-react';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { RegisterGlassCta } from './RegisterGlassCta';
+import { useNavigateWithLoader } from '../../context/NavigationPreloaderContext';
 
 interface IncentiveModalProps {
   isOpen: boolean;
@@ -14,7 +14,7 @@ const FOCUSABLE_SELECTOR =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export const IncentiveModal: React.FC<IncentiveModalProps> = ({ isOpen, onClose }) => {
-  const navigate = useNavigate();
+  const { goToRegister } = useNavigateWithLoader();
   const reducedMotion = useReducedMotion();
   const dialogRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -22,8 +22,8 @@ export const IncentiveModal: React.FC<IncentiveModalProps> = ({ isOpen, onClose 
 
   const handleClaim = useCallback(() => {
     onClose();
-    navigate('/registro');
-  }, [navigate, onClose]);
+    goToRegister();
+  }, [goToRegister, onClose]);
 
   // Bloquea el scroll del documento mientras el modal está abierto
   useEffect(() => {

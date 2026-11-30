@@ -1,11 +1,11 @@
 import React, { useRef, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import {
   Users, BadgeCheck, ShieldCheck, Sparkles, Clock, Smartphone,
   type LucideIcon,
 } from 'lucide-react';
 import { MARQUEE_ITEMS } from '../../lib/constants';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useNavigateWithLoader } from '../../context/NavigationPreloaderContext';
 
 const ICON_MAP: Record<string, LucideIcon> = {
   Users,
@@ -36,7 +36,7 @@ const BADGE_COLORS: readonly string[] = [
  * prefers-reduced-motion: estático, overflow hidden.
  */
 export const Marquee: React.FC = () => {
-  const navigate = useNavigate();
+  const { goToRegister } = useNavigateWithLoader();
   const reducedMotion = useReducedMotion();
   const trackRef = useRef<HTMLDivElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -66,11 +66,10 @@ export const Marquee: React.FC = () => {
       role="link"
       tabIndex={0}
       aria-label="Ir a registro"
-      onClick={() => navigate('/registro')}
+      onClick={(e) => goToRegister({ event: e })}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          navigate('/registro');
+          goToRegister({ event: e });
         }
       }}
       className="marquee-sheen relative border-y border-white/[0.14] overflow-hidden cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A13] focus-visible:ring-inset"

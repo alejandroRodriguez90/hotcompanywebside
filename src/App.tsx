@@ -8,6 +8,7 @@ import { CustomCursor } from './components/layout/CustomCursor';
 import { Loader } from './components/layout/Loader';
 import { IncentiveModal } from './components/ui/IncentiveModal';
 import { StickyConversionBar } from './components/ui/StickyConversionBar';
+import { NavigationPreloaderProvider } from './context/NavigationPreloaderContext';
 import { Home } from './pages/Home';
 import { NotFound } from './pages/NotFound';
 import { useReducedMotion } from './hooks/useReducedMotion';
@@ -202,16 +203,18 @@ export function App() {
 
   return (
     <BrowserRouter>
-      {/* Pantalla de Carga Inicial con el Dado */}
-      <Loader onComplete={() => setLoaderComplete(true)} />
+      <NavigationPreloaderProvider>
+        {/* Pantalla de Carga Inicial con el Dado */}
+        <Loader onComplete={() => setLoaderComplete(true)} />
 
-      {/* Cursor Personalizado en Escritorio */}
-      <CustomCursor />
+        {/* Cursor Personalizado en Escritorio */}
+        <CustomCursor />
 
-      {/* Malla de Fondo Dinámica */}
-      <Background />
+        {/* Malla de Fondo Dinámica */}
+        <Background />
 
-      <AppShell loaderComplete={loaderComplete} />
+        <AppShell loaderComplete={loaderComplete} />
+      </NavigationPreloaderProvider>
     </BrowserRouter>
   );
 }

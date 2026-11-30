@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { Menu, X } from 'lucide-react';
 import { NAV_LINKS } from '../../lib/constants';
@@ -7,6 +6,7 @@ import { useScrollDirection } from '../../hooks/useScrollDirection';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { scrollToAnchoredElement } from '../../lib/scroll';
 import { RegisterGlassCta } from '../ui/RegisterGlassCta';
+import { useNavigateWithLoader } from '../../context/NavigationPreloaderContext';
 
 // Garantiza que la animación de entrada "cometa -> botón" ocurra una sola vez por carga de página.
 let hasPlayedEntrance = false;
@@ -17,7 +17,7 @@ interface NavbarProps {
 }
 
 export const Navbar: React.FC<NavbarProps> = ({ showRegisterCta = true, loaderComplete = false }) => {
-  const navigate = useNavigate();
+  const { goToRegister } = useNavigateWithLoader();
   const { scrollDirection, isAtTop } = useScrollDirection(12);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const reducedMotion = useReducedMotion();
@@ -37,7 +37,7 @@ export const Navbar: React.FC<NavbarProps> = ({ showRegisterCta = true, loaderCo
 
   const handleRegisterClick = () => {
     setMobileMenuOpen(false);
-    navigate('/registro');
+    goToRegister();
   };
 
   const handleLinkClick = (href: string) => {
