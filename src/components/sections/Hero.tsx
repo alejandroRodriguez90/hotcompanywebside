@@ -4,7 +4,7 @@ import { motion } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import { HERO_CONTENT } from '../../lib/constants';
 import { Carousel } from './Carousel';
-import { Button } from '../ui/Button';
+import { GlossyButton } from '../ui/GlossyButton';
 import { HeroVideo } from './HeroVideo';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { scrollToSectionAnchor } from '../../lib/scroll';
@@ -67,33 +67,43 @@ export const Hero: React.FC = () => {
 
             {/* CTAs */}
             <div className="flex flex-col sm:flex-row items-center gap-4 mb-8 w-full sm:w-auto">
-              <Button
+              <GlossyButton
                 as="a"
                 href={HERO_CONTENT.ctaWorkerHref}
                 onClick={(e) => {
                   e.preventDefault();
                   scrollToSectionAnchor(HERO_CONTENT.ctaWorkerHref, { pathname, navigate });
                 }}
-                variant="primary"
+                theme="worker"
                 size="lg"
-                icon={<ArrowRight className="w-4 h-4" strokeWidth={1.5} />}
+                icon={
+                  <ArrowRight
+                    className="w-4 h-4 text-white transition-transform duration-200 group-hover:translate-x-0.5"
+                    strokeWidth={2}
+                  />
+                }
               >
                 {HERO_CONTENT.ctaWorker}
-              </Button>
+              </GlossyButton>
 
-              <Button
+              <GlossyButton
                 as="a"
                 href={HERO_CONTENT.ctaHotelHref}
                 onClick={(e) => {
                   e.preventDefault();
                   scrollToSectionAnchor(HERO_CONTENT.ctaHotelHref, { pathname, navigate });
                 }}
-                variant="secondary"
+                theme="hotel"
                 size="lg"
-                icon={<ArrowRight className="w-4 h-4" strokeWidth={1.5} />}
+                icon={
+                  <ArrowRight
+                    className="w-4 h-4 text-[#93C5FD] transition-transform duration-200 group-hover:translate-x-0.5"
+                    strokeWidth={2}
+                  />
+                }
               >
                 {HERO_CONTENT.ctaHotel}
-              </Button>
+              </GlossyButton>
             </div>
 
             {/* Trust badge */}

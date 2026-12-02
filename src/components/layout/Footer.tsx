@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUp, Mail, Phone, MapPin, ShieldCheck } from 'lucide-react';
 import { COMPANY_INFO, FOOTER_LINKS } from '../../lib/constants';
-import { Button } from '../ui/Button';
+import { GlossyButton } from '../ui/GlossyButton';
 import { scrollToTop } from '../../lib/scroll';
 
 export const Footer: React.FC = () => {
@@ -117,16 +117,16 @@ export const Footer: React.FC = () => {
         {/* Bottom bar */}
         <div className="pt-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#A89F98]/70">
           <span>© {currentYear} {COMPANY_INFO.name} · Todos los derechos reservados · <a href="/Alejandro_Rodriguez/" aria-label="Ir a la landing de diseño y desarrollo" className="hover:text-[#FFB020] transition-colors">Diseño y Desarrollo</a></span>
-          <Button
+          <GlossyButton
             onClick={() => scrollToTop()}
             aria-label="Volver arriba"
-            variant="secondary"
+            theme="neutral"
             size="sm"
-            icon={<ArrowUp className="w-3.5 h-3.5" strokeWidth={1.5} />}
+            icon={<ArrowUp className="w-3.5 h-3.5 text-[#F5F1EC]" strokeWidth={1.75} />}
             iconPosition="right"
           >
             Volver arriba
-          </Button>
+          </GlossyButton>
         </div>
       </div>
     </footer>

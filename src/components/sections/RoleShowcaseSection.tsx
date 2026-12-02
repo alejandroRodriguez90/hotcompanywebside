@@ -17,6 +17,7 @@ import type { RoleSectionContent, RoleSectionPoint } from '../../lib/constants';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { useNavigateWithLoader } from '../../context/NavigationPreloaderContext';
 import { Button } from '../ui/Button';
+import { GlossyButton } from '../ui/GlossyButton';
 import { WhatsAppIcon } from '../ui/WhatsAppIcon';
 
 const POINT_ICON_MAP: Record<RoleSectionPoint['icon'], LucideIcon> = {
@@ -153,73 +154,21 @@ export const RoleShowcaseSection: React.FC<RoleShowcaseSectionProps> = ({
 
             {/* CTAs */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 w-full sm:w-auto">
-              <button
-                type="button"
+              <GlossyButton
+                theme={variant}
+                size="lg"
                 onClick={() => navigateWithLoader(content.ctaHref)}
-                className={`${
-                  isHotel ? 'hotel-cta-sheen' : 'register-cta-sheen'
-                } group relative inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 min-h-[48px] font-display text-xs sm:text-sm font-bold tracking-wide text-[#F5F1EC] select-none cursor-pointer active:scale-[0.98] transition-transform focus-visible:outline-none focus-visible:ring-2 ${
-                  isHotel ? 'focus-visible:ring-[#60A5FA]' : 'focus-visible:ring-[#FF6A13]'
-                } focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0A0B]`}
-                style={{
-                  background: 'transparent',
-                  border: 'none',
-                  overflow: 'hidden',
-                  boxShadow: isHotel
-                    ? '0 10px 24px -6px rgba(59,130,246,0.42)'
-                    : '0 10px 24px -6px rgba(239,68,68,0.45)',
-                }}
-              >
-                <span
-                  aria-hidden="true"
-                  style={{
-                    position: 'absolute',
-                    inset: 0,
-                    borderRadius: '9999px',
-                    background: isHotel
-                      ? 'linear-gradient(180deg, #93C5FD 0%, #3B82F6 45%, #1D4ED8 100%)'
-                      : 'linear-gradient(180deg, #FFB020 0%, #FF6A13 45%, #E10600 100%)',
-                    boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.45)',
-                    zIndex: 0,
-                  }}
-                />
-                <span
-                  aria-hidden="true"
-                  style={{
-                    position: 'absolute',
-                    inset: '1.5px',
-                    borderRadius: '9998px',
-                    background: isHotel
-                      ? 'linear-gradient(180deg, rgba(59,130,246,0.26) 0%, rgba(12,18,34,0.92) 52%, rgba(5,8,16,0.98) 100%)'
-                      : 'linear-gradient(180deg, rgba(255,106,19,0.24) 0%, rgba(24,12,11,0.92) 52%, rgba(6,5,6,0.98) 100%)',
-                    zIndex: 1,
-                  }}
-                />
-                <span
-                  aria-hidden="true"
-                  style={{
-                    position: 'absolute',
-                    top: '1.5px',
-                    left: '1.5px',
-                    right: '1.5px',
-                    height: '55%',
-                    borderRadius: '9998px 9998px 40% 40%',
-                    background:
-                      'linear-gradient(180deg, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0.08) 42%, transparent 100%)',
-                    pointerEvents: 'none',
-                    zIndex: 2,
-                  }}
-                />
-                <span className="relative z-[4] inline-flex items-center gap-2">
-                  <span>{content.ctaLabel}</span>
+                icon={
                   <ArrowRight
                     className={`w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 ${
                       isHotel ? 'text-[#93C5FD]' : 'text-white'
                     }`}
                     strokeWidth={2}
                   />
-                </span>
-              </button>
+                }
+              >
+                {content.ctaLabel}
+              </GlossyButton>
 
               {content.secondaryCtaLabel && content.secondaryCtaHref && (
                 <Button

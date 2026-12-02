@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, CheckCircle2, Download, Volume2, VolumeX, X } from 'lucide-react';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { pauseActiveLenis, resumeActiveLenis, scrollToSectionAnchor } from '../../lib/scroll';
+import { GlossyButton } from '../ui/GlossyButton';
 import { AppGalleryIcon, AppStoreIcon, GooglePlayIcon } from '../ui/StoreIcons';
 
 interface BeforeInstallPromptEvent extends Event {
@@ -19,113 +20,6 @@ export interface WelcomeVideoModalProps {
 
 const FOCUSABLE_SELECTOR =
   'button:not([disabled]), [href], video[controls], [tabindex]:not([tabindex="-1"])';
-
-const ROLE_BUTTON_THEMES = {
-  worker: {
-    sheenClass: 'register-cta-sheen',
-    outerShadow: '0 8px 18px -4px rgba(255,106,19,0.38)',
-    ringGradient: 'linear-gradient(180deg, #FFB020 0%, #FF6A13 45%, #E10600 100%)',
-    fillGradient:
-      'linear-gradient(180deg, rgba(255,106,19,0.24) 0%, rgba(24,12,11,0.92) 52%, rgba(6,5,6,0.98) 100%)',
-    highlightGradient:
-      'linear-gradient(180deg, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0.08) 42%, transparent 100%)',
-    focusRing: 'focus-visible:ring-[#FF6A13]',
-    arrowColor: 'text-white',
-  },
-  hotel: {
-    sheenClass: 'hotel-cta-sheen',
-    outerShadow: '0 8px 18px -4px rgba(59,130,246,0.38)',
-    ringGradient: 'linear-gradient(180deg, #93C5FD 0%, #3B82F6 45%, #1D4ED8 100%)',
-    fillGradient:
-      'linear-gradient(180deg, rgba(59,130,246,0.26) 0%, rgba(12,18,34,0.92) 52%, rgba(5,8,16,0.98) 100%)',
-    highlightGradient:
-      'linear-gradient(180deg, rgba(255,255,255,0.34) 0%, rgba(191,219,254,0.10) 42%, transparent 100%)',
-    focusRing: 'focus-visible:ring-[#60A5FA]',
-    arrowColor: 'text-[#93C5FD]',
-  },
-} as const;
-
-interface GlossyRoleButtonProps {
-  theme: keyof typeof ROLE_BUTTON_THEMES;
-  label: string;
-  onClick: () => void;
-}
-
-/** Botón estático con arquitectura full-glossy de 4 capas (anillo cristalino, fondo contraste, brillo superior y sheen). */
-const GlossyRoleButton: React.FC<GlossyRoleButtonProps> = ({ theme, label, onClick }) => {
-  const palette = ROLE_BUTTON_THEMES[theme];
-
-  return (
-    <div
-      style={{
-        position: 'relative',
-        borderRadius: '9999px',
-        width: '100%',
-        boxShadow: palette.outerShadow,
-      }}
-    >
-      <button
-        type="button"
-        onClick={onClick}
-        className={`${palette.sheenClass} group relative w-full flex items-center justify-center gap-2 px-6 py-3.5 min-h-[48px] font-display font-bold text-xs sm:text-sm tracking-wide text-[#F5F1EC] select-none cursor-pointer active:scale-[0.98] transition-transform focus-visible:outline-none focus-visible:ring-2 ${palette.focusRing} focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0A0B]`}
-        style={{
-          position: 'relative',
-          background: 'transparent',
-          border: 'none',
-          borderRadius: '9999px',
-          overflow: 'hidden',
-        }}
-      >
-        {/* z-index 0: Anillo cristalino de 1.5px */}
-        <span
-          aria-hidden="true"
-          style={{
-            position: 'absolute',
-            inset: 0,
-            borderRadius: '9999px',
-            background: palette.ringGradient,
-            boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.45)',
-            zIndex: 0,
-          }}
-        />
-        {/* z-index 1: Fondo interior con alto contraste vertical */}
-        <span
-          aria-hidden="true"
-          style={{
-            position: 'absolute',
-            inset: '1.5px',
-            borderRadius: '9998px',
-            background: palette.fillGradient,
-            zIndex: 1,
-          }}
-        />
-        {/* z-index 2: Highlight glossy convexo superior */}
-        <span
-          aria-hidden="true"
-          style={{
-            position: 'absolute',
-            top: '1.5px',
-            left: '1.5px',
-            right: '1.5px',
-            height: '55%',
-            borderRadius: '9998px 9998px 40% 40%',
-            background: palette.highlightGradient,
-            pointerEvents: 'none',
-            zIndex: 2,
-          }}
-        />
-        {/* z-index 4: Contenido encima del sheen (z-index 3) */}
-        <span className="relative z-[4] inline-flex items-center justify-center gap-2">
-          <span>{label}</span>
-          <ArrowRight
-            className={`w-4 h-4 ${palette.arrowColor} transition-transform duration-200 group-hover:translate-x-0.5`}
-            strokeWidth={2}
-          />
-        </span>
-      </button>
-    </div>
-  );
-};
 
 /** Capas de superficie negro vidrio moderno con reflejo glossy superior (estilo Contact.tsx). */
 const NeutralGlassLayers: React.FC<{ radiusPx?: number }> = ({ radiusPx = 14 }) => (
@@ -500,16 +394,34 @@ export const WelcomeVideoModal: React.FC<WelcomeVideoModalProps> = ({ isOpen, on
 
             {/* Botones principales full-glossy debajo del video (sin latido) */}
             <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 sm:mt-5">
-              <GlossyRoleButton
+              <GlossyButton
                 theme="worker"
-                label="Soy Worker"
+                size="md"
+                fullWidth
                 onClick={() => handleRoleNavigation('#workers')}
-              />
-              <GlossyRoleButton
+                icon={
+                  <ArrowRight
+                    className="w-4 h-4 text-white transition-transform duration-200 group-hover:translate-x-0.5"
+                    strokeWidth={2}
+                  />
+                }
+              >
+                Soy Worker
+              </GlossyButton>
+              <GlossyButton
                 theme="hotel"
-                label="Soy Hotel Aliado"
+                size="md"
+                fullWidth
                 onClick={() => handleRoleNavigation('#hoteles')}
-              />
+                icon={
+                  <ArrowRight
+                    className="w-4 h-4 text-[#93C5FD] transition-transform duration-200 group-hover:translate-x-0.5"
+                    strokeWidth={2}
+                  />
+                }
+              >
+                Soy Hotel Aliado
+              </GlossyButton>
             </div>
 
             {/* Barra inferior PWA y tiendas con estilo negro vidrio glossy */}
