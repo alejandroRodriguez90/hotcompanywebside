@@ -1,12 +1,14 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowUp, Mail, Phone, MapPin, ShieldCheck } from 'lucide-react';
 import { COMPANY_INFO, FOOTER_LINKS } from '../../lib/constants';
 import { GlossyButton } from '../ui/GlossyButton';
-import { scrollToTop } from '../../lib/scroll';
+import { scrollToSectionAnchor, scrollToTop } from '../../lib/scroll';
 
 export const Footer: React.FC = () => {
   const currentYear = new Date().getFullYear();
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
 
   return (
     <footer className="relative border-t border-white/[0.08] pt-12 pb-10 overflow-hidden">
@@ -66,10 +68,19 @@ export const Footer: React.FC = () => {
             </h4>
             <ul className="flex flex-col gap-2.5">
               {FOOTER_LINKS.plataforma.map((link) => {
-                const targetHref = link.href.startsWith('#') ? `/${link.href}` : link.href;
+                const isAnchor = link.href.startsWith('#');
+                const targetHref = isAnchor ? `/${link.href}` : link.href;
                 return (
                   <li key={link.href}>
-                    <a href={targetHref} className="font-sans text-sm text-[#A89F98] hover:text-[#FFB020] transition-colors">
+                    <a
+                      href={targetHref}
+                      onClick={(e) => {
+                        if (!isAnchor) return;
+                        e.preventDefault();
+                        scrollToSectionAnchor(link.href, { pathname, navigate });
+                      }}
+                      className="font-sans text-sm text-[#A89F98] hover:text-[#FFB020] transition-colors"
+                    >
                       {link.label}
                     </a>
                   </li>

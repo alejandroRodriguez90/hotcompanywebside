@@ -15,9 +15,15 @@ let hasPlayedEntrance = false;
 interface NavbarProps {
   showRegisterCta?: boolean;
   loaderComplete?: boolean;
+  /** Se activa al cerrar el video de bienvenida (o de inmediato en /registro). */
+  introUnlocked?: boolean;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ showRegisterCta = true, loaderComplete = false }) => {
+export const Navbar: React.FC<NavbarProps> = ({
+  showRegisterCta = true,
+  loaderComplete = false,
+  introUnlocked = false,
+}) => {
   const { goToRegister } = useNavigateWithLoader();
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -33,8 +39,9 @@ export const Navbar: React.FC<NavbarProps> = ({ showRegisterCta = true, loaderCo
   }, [loaderComplete, showRegisterCta]);
 
   const shouldSkipEntrance = reducedMotion || entranceDone;
-  const isPlayingEntrance = !shouldSkipEntrance && loaderComplete && showRegisterCta;
-  const isHeartbeatActive = !reducedMotion && entranceDone;
+  const isPlayingEntrance =
+    !shouldSkipEntrance && loaderComplete && introUnlocked && showRegisterCta;
+  const isHeartbeatActive = !reducedMotion && entranceDone && introUnlocked;
 
   const isHidden = scrollDirection === 'down' && !isAtTop && !mobileMenuOpen;
 
@@ -49,7 +56,8 @@ export const Navbar: React.FC<NavbarProps> = ({ showRegisterCta = true, loaderCo
     scrollToSectionAnchor(href, {
       pathname,
       navigate,
-      delayMs: wasMobileOpen ? 300 : 0,
+      // El menú móvil tarda 550 ms en cerrarse; esperamos a que termine antes de hacer scroll.
+      delayMs: wasMobileOpen ? 580 : 0,
     });
   };
 
@@ -65,12 +73,15 @@ export const Navbar: React.FC<NavbarProps> = ({ showRegisterCta = true, loaderCo
         } ${isHidden ? '-translate-y-full opacity-0' : 'translate-y-0 opacity-100'} ${navbarBase}`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <nav className="relative flex items-center justify-between" aria-label="Navegación principal">
+          <nav
+            className="relative flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr]"
+            aria-label="Navegación principal"
+          >
             {/* Logo & Wordmark */}
             <a
               href="#inicio"
               onClick={(e) => { e.preventDefault(); handleLinkClick('#inicio'); }}
-              className="flex items-center gap-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A13] rounded-xl p-1 z-10"
+              className="flex items-center gap-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A13] rounded-xl p-1 z-10 md:justify-self-start"
               aria-label="HOT COMPANY S.A.S. — Ir al inicio"
             >
               <div
@@ -95,20 +106,20 @@ export const Navbar: React.FC<NavbarProps> = ({ showRegisterCta = true, loaderCo
               </div>
             </a>
 
-            {/* Desktop Links - Centered on xl+, balanced flex on md/lg */}
-            <div className="hidden md:flex items-center gap-0.5 xl:gap-1 xl:absolute xl:left-1/2 xl:-translate-x-1/2">
+            {/* Desktop Links - Centrados en md+ dentro de la columna central del grid */}
+            <div className="hidden md:flex items-center justify-center gap-0 lg:gap-0.5 xl:gap-1 md:justify-self-center">
               {NAV_LINKS.map((link) => (
                 <a
                   key={link.href}
                   href={link.href}
                   onClick={(e) => { e.preventDefault(); handleLinkClick(link.href); }}
-                  className="relative px-2.5 lg:px-3 xl:px-4 py-2 text-xs lg:text-sm font-medium text-[#A89F98] hover:text-[#F5F1EC] transition-colors duration-200 group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A13] whitespace-nowrap"
+                  className="relative px-1.5 lg:px-3 xl:px-4 py-2 text-xs lg:text-sm font-medium text-[#A89F98] hover:text-[#F5F1EC] transition-colors duration-200 group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A13] whitespace-nowrap"
                 >
                   <span className="relative z-10">{link.label}</span>
                   {/* animated underline */}
                   <span
                     aria-hidden="true"
-                    className="absolute bottom-1 left-3 right-3 lg:left-4 lg:right-4 h-[1.5px] rounded-full bg-gradient-to-r from-[#E10600] to-[#FFB020] scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left"
+                    className="absolute bottom-1 left-1.5 right-1.5 lg:left-3 lg:right-3 xl:left-4 xl:right-4 h-[1.5px] rounded-full bg-gradient-to-r from-[#E10600] to-[#FFB020] scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left"
                   />
                 </a>
               ))}
@@ -116,7 +127,7 @@ export const Navbar: React.FC<NavbarProps> = ({ showRegisterCta = true, loaderCo
 
             {/* Desktop CTA — entrada cometa -> cápsula full glossy con latido "lub-dub" */}
             {showRegisterCta && (
-              <div className="hidden md:flex items-center z-10">
+              <div className="hidden md:flex items-center justify-end z-10 md:justify-self-end">
                 <motion.div
                   initial={
                     shouldSkipEntrance
@@ -219,7 +230,7 @@ export const Navbar: React.FC<NavbarProps> = ({ showRegisterCta = true, loaderCo
                 <div className="pt-6">
                   <RegisterGlassCta
                     onClick={handleRegisterClick}
-                    heartbeatActive={!reducedMotion}
+                    heartbeatActive={!reducedMotion && introUnlocked}
                     fullWidth
                   />
                 </div>

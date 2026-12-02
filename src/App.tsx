@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState, Suspense, lazy } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useState, Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Lenis from 'lenis';
 import { Navbar } from './components/layout/Navbar';
@@ -13,13 +13,11 @@ import { NavigationPreloaderProvider } from './context/NavigationPreloaderContex
 import { Home } from './pages/Home';
 import { NotFound } from './pages/NotFound';
 import { useReducedMotion } from './hooks/useReducedMotion';
-import { scrollToAnchoredElement, setActiveLenis } from './lib/scroll';
+import { scrollToTop, setActiveLenis } from './lib/scroll';
 
 const Privacy = lazy(() => import('./pages/Privacy'));
 const Terms = lazy(() => import('./pages/Terms'));
 const Register = lazy(() => import('./pages/Register'));
-
-const HERO_ANCHOR = '#inicio';
 
 // Garantiza que el modal de incentivo se muestre una sola vez por carga de página (se resetea en F5).
 let hasShownIncentive = false;
@@ -31,11 +29,17 @@ function AppShell({ loaderComplete }: { loaderComplete: boolean }) {
   const isRegisterRoute = pathname === '/registro';
   const [showIncentiveModal, setShowIncentiveModal] = useState(false);
   const [showWelcomeModal, setShowWelcomeModal] = useState(false);
+  // Desbloquea la entrada/latido del CTA "Regístrate hoy" solo después del video de bienvenida.
+  const [introUnlocked, setIntroUnlocked] = useState(isRegisterRoute);
 
   useEffect(() => {
     if (!loaderComplete || isRegisterRoute || hasDismissedWelcome) return;
     setShowWelcomeModal(true);
   }, [loaderComplete, isRegisterRoute, showWelcomeModal]);
+
+  useEffect(() => {
+    if (isRegisterRoute) setIntroUnlocked(true);
+  }, [isRegisterRoute]);
 
   useEffect(() => {
     if (!loaderComplete || isRegisterRoute || showWelcomeModal || hasShownIncentive) return;
@@ -70,7 +74,11 @@ function AppShell({ loaderComplete }: { loaderComplete: boolean }) {
   return (
     <div className="flex flex-col min-h-screen text-[#F5F1EC]">
       {/* Barra de Navegación Inteligente */}
-      <Navbar showRegisterCta={!isRegisterRoute} loaderComplete={loaderComplete} />
+      <Navbar
+        showRegisterCta={!isRegisterRoute}
+        loaderComplete={loaderComplete}
+        introUnlocked={introUnlocked}
+      />
 
       {/* Rutas de la Aplicación */}
       <div className="flex-grow">
@@ -144,6 +152,7 @@ function AppShell({ loaderComplete }: { loaderComplete: boolean }) {
         onClose={() => {
           hasDismissedWelcome = true;
           setShowWelcomeModal(false);
+          setIntroUnlocked(true);
         }}
       />
 
@@ -207,23 +216,32 @@ export function App() {
     };
   }, [reducedMotion]);
 
-  // En F5 el navegador restaura la posición anterior. Se desactiva y se vuelve
-  // al Hero antes del primer paint para iniciar siempre arriba.
+  // En F5 el navegador restaura la posición anterior. Se desactiva en index.html
+  // y aquí se fuerza #inicio antes del primer paint, al cargar y al revelar el preloader.
+  const resetInitialScroll = useCallback(() => {
+    scrollToTop({ immediate: true });
+  }, []);
+
   useLayoutEffect(() => {
-    const previousRestoration = window.history.scrollRestoration;
-    window.history.scrollRestoration = 'manual';
-    scrollToAnchoredElement(HERO_ANCHOR, { immediate: true });
+    resetInitialScroll();
+
+    window.addEventListener('load', resetInitialScroll);
+    window.addEventListener('pageshow', resetInitialScroll);
 
     return () => {
-      window.history.scrollRestoration = previousRestoration;
+      window.removeEventListener('load', resetInitialScroll);
+      window.removeEventListener('pageshow', resetInitialScroll);
     };
-  }, []);
+  }, [resetInitialScroll]);
 
   return (
     <BrowserRouter>
       <NavigationPreloaderProvider>
         {/* Pantalla de Carga Inicial con el Dado */}
-        <Loader onComplete={() => setLoaderComplete(true)} />
+        <Loader
+          onReadyToNavigate={resetInitialScroll}
+          onComplete={() => setLoaderComplete(true)}
+        />
 
         {/* Cursor Personalizado en Escritorio */}
         <CustomCursor />

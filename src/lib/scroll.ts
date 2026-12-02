@@ -82,7 +82,12 @@ export function scrollToSectionAnchor(
   }
 
   const runScroll = () => {
-    scrollToAnchoredElement(href, { offset });
+    // #inicio siempre debe quedar exactamente en y = 0 (sin offset negativo).
+    if (href === '#inicio') {
+      scrollToTop();
+    } else {
+      scrollToAnchoredElement(href, { offset });
+    }
     window.history.replaceState(null, '', href);
   };
 

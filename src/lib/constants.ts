@@ -36,6 +36,10 @@ const WHATSAPP_WORKER_MSG = encodeURIComponent(
 const WHATSAPP_HOTEL_MSG = encodeURIComponent(
   'Hola, soy Hotel y quiero información sobre la aplicación para vincular mi establecimiento como hotel aliado.'
 );
+const WHATSAPP_DEMO_MSG = encodeURIComponent(
+  'Hola, quiero solicitar una demo para mi hotel y conocer cómo funciona la plataforma Hot Company.'
+);
+const WHATSAPP_NUMBER = '573126611763';
 
 export const SITE_URL = 'https://hotcompany.app';
 
@@ -49,10 +53,11 @@ export const COMPANY_INFO = {
   phoneDisplay: '+57 312 661 1763',
   phoneTel: '+573126611763',
   phoneHref: 'tel:+573126611763',
-  whatsappNumber: '573126611763',
-  whatsappUrl: 'https://wa.me/573126611763?text=Hola%2C%20me%20interesa%20conocer%20m%C3%A1s%20sobre%20los%20servicios%20de%20Hot%20Company%20S.A.S.',
-  whatsappUrlWorker: `https://wa.me/573126611763?text=${WHATSAPP_WORKER_MSG}`,
-  whatsappUrlHotel: `https://wa.me/573126611763?text=${WHATSAPP_HOTEL_MSG}`,
+  whatsappNumber: WHATSAPP_NUMBER,
+  whatsappUrl: `https://wa.me/${WHATSAPP_NUMBER}?text=Hola%2C%20me%20interesa%20conocer%20m%C3%A1s%20sobre%20los%20servicios%20de%20Hot%20Company%20S.A.S.`,
+  whatsappUrlWorker: `https://wa.me/${WHATSAPP_NUMBER}?text=${WHATSAPP_WORKER_MSG}`,
+  whatsappUrlHotel: `https://wa.me/${WHATSAPP_NUMBER}?text=${WHATSAPP_HOTEL_MSG}`,
+  whatsappUrlHotelDemo: `https://wa.me/${WHATSAPP_NUMBER}?text=${WHATSAPP_DEMO_MSG}`,
   ciiu: [
     { code: '6201', desc: 'Desarrollo de sistemas informáticos' },
     { code: '6312', desc: 'Portales web' },
@@ -416,7 +421,7 @@ export const HOTELS_SECTION_CONTENT: RoleSectionContent = {
   ctaLabel: 'Postular mi Hotel Aliado',
   ctaHref: '/registro?tipo=hotel',
   secondaryCtaLabel: 'Solicitar demo por WhatsApp',
-  secondaryCtaHref: `https://wa.me/573126611763?text=${WHATSAPP_HOTEL_MSG}`,
+  secondaryCtaHref: COMPANY_INFO.whatsappUrlHotelDemo,
   points: [
     {
       icon: 'Clock',

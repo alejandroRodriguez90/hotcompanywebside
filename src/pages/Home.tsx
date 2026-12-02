@@ -8,7 +8,7 @@ import { HowItWorks } from '../components/sections/HowItWorks';
 import { Testimonials } from '../components/sections/Testimonials';
 import { Contact } from '../components/sections/Contact';
 import { Marquee } from '../components/ui/Marquee';
-import { scrollToAnchoredElement } from '../lib/scroll';
+import { scrollToAnchoredElement, scrollToTop } from '../lib/scroll';
 
 export const Home: React.FC = () => {
   const navigate = useNavigate();
@@ -27,23 +27,39 @@ export const Home: React.FC = () => {
     return () => window.removeEventListener('hashchange', checkHash);
   }, [navigate]);
 
-  // Permite aterrizar suavemente en secciones (#workers, #hoteles, etc.) al navegar desde otra ruta
+  // Permite aterrizar suavemente en secciones (#workers, #hoteles, etc.) al navegar
+  // desde otra ruta. En una recarga NO se restaura el hash: siempre se arranca en #inicio.
   useEffect(() => {
     const stateScrollTo = (location.state as { scrollTo?: string } | null)?.scrollTo;
-    const rawTarget = stateScrollTo || location.hash;
-    if (!rawTarget || rawTarget === '#inicio') return;
-    const lower = rawTarget.toLowerCase();
+
+    if (!stateScrollTo) {
+      const currentHash = window.location.hash.toLowerCase();
+      if (currentHash === '#terminos' || currentHash === '#terminos-y-condiciones') return;
+
+      const rafId = window.requestAnimationFrame(() => {
+        scrollToTop({ immediate: true });
+        if (window.location.hash && window.location.hash !== '#inicio') {
+          window.history.replaceState(null, '', '#inicio');
+        }
+      });
+
+      return () => window.cancelAnimationFrame(rafId);
+    }
+
+    const lower = stateScrollTo.toLowerCase();
     if (lower === '#terminos' || lower === '#terminos-y-condiciones') return;
 
     const rafId = window.requestAnimationFrame(() => {
-      scrollToAnchoredElement(rawTarget, { offset: -84 });
-      if (stateScrollTo) {
-        window.history.replaceState(null, '', rawTarget);
+      if (lower === '#inicio') {
+        scrollToTop({ immediate: true });
+      } else {
+        scrollToAnchoredElement(stateScrollTo, { offset: -84 });
       }
+      window.history.replaceState(null, '', stateScrollTo);
     });
 
     return () => window.cancelAnimationFrame(rafId);
-  }, [location.hash, location.state]);
+  }, [location.state]);
 
   return (
     <main id="main-content" className="relative z-10">
