@@ -235,16 +235,32 @@ export const Carousel: React.FC = () => {
                   onBlur={() => {
                     if (isActive) setIsFocused(false);
                   }}
-                  className={`w-full h-full rounded-[34px] sm:rounded-[38px] p-2 sm:p-2.5 bg-[#0B0B0E] relative overflow-hidden ${
+                  className={`w-full h-full rounded-[34px] sm:rounded-[38px] p-2 sm:p-2.5 bg-gradient-to-br from-[#15151A] via-[#0B0B0E] to-[#060608] relative overflow-hidden ${
                     isActive ? 'active:cursor-grabbing' : 'hover:opacity-95'
                   }`}
                   style={{
                     border: '1px solid rgba(255, 255, 255, 0.14)',
                     boxShadow: isActive
-                      ? '0 30px 80px -20px rgba(0,0,0,0.95), 0 0 42px -10px rgba(249,115,22,0.38), inset 0 1px 1px rgba(255,255,255,0.22)'
-                      : '0 16px 45px -15px rgba(0,0,0,0.85), inset 0 1px 1px rgba(255,255,255,0.12)',
+                      ? '-4px -4px 12px rgba(255,255,255,0.045), 10px 22px 48px -12px rgba(0,0,0,0.95), 0 0 42px -10px rgba(249,115,22,0.38), inset 1.5px 1.5px 2px rgba(255,255,255,0.28), inset -2px -2px 4px rgba(0,0,0,0.92)'
+                      : '-2px -2px 8px rgba(255,255,255,0.03), 8px 16px 36px -12px rgba(0,0,0,0.9), inset 1px 1px 1.5px rgba(255,255,255,0.18), inset -1.5px -1.5px 3px rgba(0,0,0,0.88)',
                   }}
                 >
+                  {/* Borde especular 145deg para acentuar el repujado hacia afuera */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-[34px] sm:rounded-[38px] pointer-events-none z-10"
+                    style={{
+                      padding: '1px',
+                      background: isActive
+                        ? 'linear-gradient(145deg, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0.06) 35%, transparent 62%, rgba(255,176,32,0.18) 100%)'
+                        : 'linear-gradient(145deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0.04) 35%, transparent 62%, rgba(255,255,255,0.08) 100%)',
+                      mask: 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)',
+                      WebkitMask: 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)',
+                      maskComposite: 'exclude',
+                      WebkitMaskComposite: 'destination-out',
+                    }}
+                  />
+
                   {/* Contenedor interno redondeado */}
                   <div className="w-full h-full rounded-[26px] sm:rounded-[30px] overflow-hidden bg-[#0A0A0B] relative">
                     <img
@@ -286,7 +302,11 @@ export const Carousel: React.FC = () => {
                               opacity: { duration: 0.25 },
                             }
                       }
-                      className="pointer-events-none absolute top-3 left-3 right-3 sm:top-3.5 sm:left-3.5 sm:right-auto sm:max-w-[90%] z-20 rounded-2xl bg-[#0B0B0E]/82 backdrop-blur-md px-3.5 py-2.5 border border-[#FBBF24]/55 shadow-[0_12px_28px_rgba(0,0,0,0.65),0_0_18px_-4px_rgba(249,115,22,0.45)]"
+                      className="pointer-events-none absolute top-3 left-3 right-3 sm:top-3.5 sm:left-3.5 sm:right-auto sm:max-w-[90%] z-20 rounded-2xl bg-[#0B0B0E]/82 backdrop-blur-md px-3.5 py-2.5 border border-[#FBBF24]/55"
+                      style={{
+                        boxShadow:
+                          '0 12px 28px rgba(0,0,0,0.65), 0 0 18px -4px rgba(249,115,22,0.45), inset 0 1px 0 rgba(255,255,255,0.26), inset 0 -1px 1px rgba(0,0,0,0.65)',
+                      }}
                     >
                       <div className="flex items-center gap-2.5">
                         <span
@@ -313,6 +333,16 @@ export const Carousel: React.FC = () => {
                         className="absolute inset-0 bg-[#050505]/35 pointer-events-none"
                       />
                     )}
+
+                    {/* Bisel perimetral sutil de la pantalla (sin opacar imagen ni tarjeta) */}
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 rounded-[26px] sm:rounded-[30px] pointer-events-none z-30"
+                      style={{
+                        boxShadow:
+                          'inset 0 1px 0 rgba(255,255,255,0.22), inset 0 -1.5px 3px rgba(0,0,0,0.75)',
+                      }}
+                    />
                   </div>
                 </div>
               </motion.div>
