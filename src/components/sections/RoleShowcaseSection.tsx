@@ -16,9 +16,7 @@ import {
 import type { RoleSectionContent, RoleSectionPoint } from '../../lib/constants';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { useNavigateWithLoader } from '../../context/NavigationPreloaderContext';
-import { Button } from '../ui/Button';
 import { GlossyButton } from '../ui/GlossyButton';
-import { WhatsAppIcon } from '../ui/WhatsAppIcon';
 
 const POINT_ICON_MAP: Record<RoleSectionPoint['icon'], LucideIcon> = {
   ShieldCheck,
@@ -152,8 +150,8 @@ export const RoleShowcaseSection: React.FC<RoleShowcaseSectionProps> = ({
               })}
             </div>
 
-            {/* CTAs */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 w-full sm:w-auto">
+            {/* CTA principal */}
+            <div className="flex items-center w-full sm:w-auto">
               <GlossyButton
                 theme={variant}
                 size="lg"
@@ -169,21 +167,6 @@ export const RoleShowcaseSection: React.FC<RoleShowcaseSectionProps> = ({
               >
                 {content.ctaLabel}
               </GlossyButton>
-
-              {content.secondaryCtaLabel && content.secondaryCtaHref && (
-                <Button
-                  as="a"
-                  href={content.secondaryCtaHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  variant="secondary"
-                  size="lg"
-                  iconPosition="left"
-                  icon={<WhatsAppIcon size={16} className="text-[#4ADE80]" />}
-                >
-                  {content.secondaryCtaLabel}
-                </Button>
-              )}
             </div>
 
             {/* Aviso +18 / exclusividad */}

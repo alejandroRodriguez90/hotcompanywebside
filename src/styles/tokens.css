@@ -82,6 +82,63 @@
 }
 
 /**
+ * .nav-glass-island — Cápsula flotante tipo isla dinámica iOS para los enlaces del navbar
+ */
+.nav-glass-island {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.085) 0%,
+    rgba(20, 16, 18, 0.54) 48%,
+    rgba(12, 10, 12, 0.68) 100%
+  );
+  backdrop-filter: blur(22px) saturate(190%);
+  -webkit-backdrop-filter: blur(22px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.24) inset,
+    0 -1px 0 rgba(0, 0, 0, 0.55) inset,
+    0 10px 30px -10px rgba(0, 0, 0, 0.78),
+    0 0 24px -12px rgba(255, 106, 19, 0.22);
+  position: relative;
+  overflow: hidden;
+}
+
+.nav-glass-island::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.42) 0%,
+    rgba(255, 255, 255, 0.08) 28%,
+    transparent 58%,
+    rgba(255, 255, 255, 0.10) 100%
+  );
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  -webkit-mask-composite: destination-out;
+  padding: 1px;
+  pointer-events: none;
+}
+
+.nav-glass-island::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 8%;
+  right: 8%;
+  height: 45%;
+  border-radius: inherit;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+/**
  * Specular edge highlight (iOS "bright top-left rim")
  * Requires position:relative on parent
  */
@@ -92,13 +149,11 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.45) 0%,
-    rgba(255, 255, 255, 0.08) 28%,
-    transparent 60%,
-    rgba(255, 255, 255, 0.12) 100%
-  );
+  background: linear-gradient(145deg,
+      rgba(255, 255, 255, 0.45) 0%,
+      rgba(255, 255, 255, 0.08) 28%,
+      transparent 60%,
+      rgba(255, 255, 255, 0.12) 100%);
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask-composite: exclude;
   -webkit-mask-composite: destination-out;
@@ -116,12 +171,10 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: radial-gradient(
-    280px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(255, 106, 19, 0.16) 0%,
-    rgba(255, 176, 32, 0.07) 45%,
-    transparent 70%
-  );
+  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(255, 106, 19, 0.16) 0%,
+      rgba(255, 176, 32, 0.07) 45%,
+      transparent 70%);
   pointer-events: none;
   z-index: 0;
   transition: opacity 0.3s;
@@ -129,6 +182,7 @@
 
 /* Reducción de blur en dispositivos móviles para optimizar GPU (60fps) */
 @media (max-width: 640px) {
+
   .glass,
   .glass-strong,
   .glass-tint-warm {
@@ -139,9 +193,11 @@
 
 /* Fallback para prefers-reduced-transparency */
 @media (prefers-reduced-transparency: reduce) {
+
   .glass,
   .glass-strong,
-  .glass-tint-warm {
+  .glass-tint-warm,
+  .nav-glass-island {
     background: rgba(20, 16, 18, 0.96) !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
@@ -150,7 +206,11 @@
 
 /* Fallback for browsers without backdrop-filter support */
 @supports not (backdrop-filter: blur(1px)) {
-  .glass, .glass-strong, .glass-tint-warm {
+
+  .glass,
+  .glass-strong,
+  .glass-tint-warm,
+  .nav-glass-island {
     background: rgba(20, 16, 18, 0.95) !important;
   }
 }
@@ -182,14 +242,23 @@
 }
 
 /* ── GLOW UTILITIES ──────────────────────────────────────── */
-.glow-primary { box-shadow: 0 0 30px -5px rgba(225, 6, 0, 0.4); }
-.glow-secondary { box-shadow: 0 0 30px -5px rgba(255, 106, 19, 0.4); }
-.glow-warm { box-shadow: 0 0 20px -5px rgba(255, 176, 32, 0.35); }
+.glow-primary {
+  box-shadow: 0 0 30px -5px rgba(225, 6, 0, 0.4);
+}
+
+.glow-secondary {
+  box-shadow: 0 0 30px -5px rgba(255, 106, 19, 0.4);
+}
+
+.glow-warm {
+  box-shadow: 0 0 20px -5px rgba(255, 176, 32, 0.35);
+}
 
 /* Gradient border via pseudo-element */
 .gradient-border {
   position: relative;
 }
+
 .gradient-border::before {
   content: '';
   position: absolute;
@@ -222,10 +291,12 @@
     transform: translate(-18%, -12%) scale(0.95);
     opacity: 0.35;
   }
+
   50% {
     transform: translate(18%, 14%) scale(1.15);
     opacity: 0.58;
   }
+
   100% {
     transform: translate(-10%, 10%) scale(0.98);
     opacity: 0.38;
@@ -233,14 +304,31 @@
 }
 
 @keyframes pixelFlickerA {
-  0%, 100% { opacity: 0.4; }
-  50% { opacity: 1; }
+
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+
+  50% {
+    opacity: 1;
+  }
 }
 
 @keyframes pixelFlickerB {
-  0%, 100% { opacity: 0.85; }
-  45% { opacity: 0.25; }
-  85% { opacity: 0.95; }
+
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+
+  45% {
+    opacity: 0.25;
+  }
+
+  85% {
+    opacity: 0.95;
+  }
 }
 
 .button-pixels-layer {
@@ -263,14 +351,12 @@
   left: -60%;
   width: 60%;
   height: 200%;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 106, 19, 0.35) 35%,
-    rgba(255, 176, 32, 0.42) 50%,
-    rgba(255, 106, 19, 0.35) 65%,
-    transparent 100%
-  );
+  background: linear-gradient(90deg,
+      transparent 0%,
+      rgba(255, 106, 19, 0.35) 35%,
+      rgba(255, 176, 32, 0.42) 50%,
+      rgba(255, 106, 19, 0.35) 65%,
+      transparent 100%);
   transform: rotate(25deg);
   transition: left 0.75s ease;
   pointer-events: none;
@@ -282,6 +368,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .register-cta-sheen::after,
   .register-cta-sheen:hover::after {
     transition: none;
@@ -341,12 +428,10 @@
   left: -60%;
   width: 60%;
   height: 200%;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.25) 50%,
-    transparent 100%
-  );
+  background: linear-gradient(90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.25) 50%,
+      transparent 100%);
   transform: rotate(25deg);
   transition: left 0.75s ease;
   pointer-events: none;
@@ -358,6 +443,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .store-btn-sheen::after,
   .store-btn-sheen:hover::after {
     transition: none;

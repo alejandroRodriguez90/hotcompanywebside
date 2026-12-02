@@ -49,17 +49,23 @@ export const Home: React.FC = () => {
     const lower = stateScrollTo.toLowerCase();
     if (lower === '#terminos' || lower === '#terminos-y-condiciones') return;
 
-    const rafId = window.requestAnimationFrame(() => {
-      if (lower === '#inicio') {
-        scrollToTop({ immediate: true });
-      } else {
-        scrollToAnchoredElement(stateScrollTo, { offset: -84 });
-      }
-      window.history.replaceState(null, '', stateScrollTo);
+    let innerRafId = 0;
+    const outerRafId = window.requestAnimationFrame(() => {
+      innerRafId = window.requestAnimationFrame(() => {
+        if (lower === '#inicio') {
+          scrollToTop({ immediate: true });
+        } else {
+          scrollToAnchoredElement(stateScrollTo, { offset: -84 });
+        }
+        window.history.replaceState(null, '', stateScrollTo);
+      });
     });
 
-    return () => window.cancelAnimationFrame(rafId);
-  }, [location.state]);
+    return () => {
+      window.cancelAnimationFrame(outerRafId);
+      if (innerRafId) window.cancelAnimationFrame(innerRafId);
+    };
+  }, [location.key, location.state]);
 
   return (
     <main id="main-content" className="relative z-10">

@@ -357,8 +357,6 @@ export interface RoleSectionContent {
   subtitle: string;
   ctaLabel: string;
   ctaHref: string;
-  secondaryCtaLabel?: string;
-  secondaryCtaHref?: string;
   notice?: string;
   points: RoleSectionPoint[];
   images: [RoleSectionGalleryImage, RoleSectionGalleryImage];
@@ -420,8 +418,6 @@ export const HOTELS_SECTION_CONTENT: RoleSectionContent = {
     'Convierte habitaciones ociosas entre jornadas en ingresos recurrentes con demanda precalificada y reservas automatizadas.',
   ctaLabel: 'Postular mi Hotel Aliado',
   ctaHref: '/registro?tipo=hotel',
-  secondaryCtaLabel: 'Solicitar demo por WhatsApp',
-  secondaryCtaHref: COMPANY_INFO.whatsappUrlHotelDemo,
   points: [
     {
       icon: 'Clock',

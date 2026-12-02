@@ -74,14 +74,14 @@ export const Navbar: React.FC<NavbarProps> = ({
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav
-            className="relative flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr]"
+            className="relative flex items-center justify-between md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:gap-2 lg:gap-4"
             aria-label="Navegación principal"
           >
             {/* Logo & Wordmark */}
             <a
               href="#inicio"
               onClick={(e) => { e.preventDefault(); handleLinkClick('#inicio'); }}
-              className="flex items-center gap-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A13] rounded-xl p-1 z-10 md:justify-self-start"
+              className="flex items-center gap-2.5 lg:gap-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A13] rounded-xl p-1 z-10 md:justify-self-start shrink-0"
               aria-label="HOT COMPANY S.A.S. — Ir al inicio"
             >
               <div
@@ -97,7 +97,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
 
               <div className="flex flex-col leading-none">
-                <span className="font-display font-semibold text-[16.5px] tracking-[0.18em] text-[#F5F1EC] group-hover:text-white transition-colors uppercase">
+                <span className="font-display font-semibold text-sm lg:text-[16.5px] tracking-[0.14em] lg:tracking-[0.18em] text-[#F5F1EC] group-hover:text-white transition-colors uppercase whitespace-nowrap">
                   Hot Company
                 </span>
                 <span className="font-mono text-[10px] text-[#FF6A13] tracking-widest mt-0.5">
@@ -106,28 +106,28 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             </a>
 
-            {/* Desktop Links - Centrados en md+ dentro de la columna central del grid */}
-            <div className="hidden md:flex items-center justify-center gap-0 lg:gap-0.5 xl:gap-1 md:justify-self-center">
+            {/* Desktop Links — Isla dinámica glassmorphism exclusiva para los enlaces */}
+            <div className="hidden md:flex items-center justify-center gap-0.5 xl:gap-1 md:justify-self-center nav-glass-island rounded-full px-1.5 py-1 lg:px-2.5 lg:py-1.5 max-w-full">
               {NAV_LINKS.map((link) => (
                 <a
                   key={link.href}
                   href={link.href}
                   onClick={(e) => { e.preventDefault(); handleLinkClick(link.href); }}
-                  className="relative px-1.5 lg:px-3 xl:px-4 py-2 text-xs lg:text-sm font-medium text-[#A89F98] hover:text-[#F5F1EC] transition-colors duration-200 group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A13] whitespace-nowrap"
+                  className="relative z-10 px-2 lg:px-3 xl:px-3.5 py-1.5 text-[11px] lg:text-[13px] xl:text-sm font-medium text-[#B8AFA8] hover:text-[#F5F1EC] transition-colors duration-200 group rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A13] whitespace-nowrap"
                 >
                   <span className="relative z-10">{link.label}</span>
                   {/* animated underline */}
                   <span
                     aria-hidden="true"
-                    className="absolute bottom-1 left-1.5 right-1.5 lg:left-3 lg:right-3 xl:left-4 xl:right-4 h-[1.5px] rounded-full bg-gradient-to-r from-[#E10600] to-[#FFB020] scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left"
+                    className="absolute bottom-1 left-2 right-2 lg:left-3 lg:right-3 xl:left-3.5 xl:right-3.5 h-[1.5px] rounded-full bg-gradient-to-r from-[#E10600] to-[#FFB020] scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left"
                   />
                 </a>
               ))}
             </div>
 
-            {/* Desktop CTA — entrada cometa -> cápsula full glossy con latido "lub-dub" */}
-            {showRegisterCta && (
-              <div className="hidden md:flex items-center justify-end z-10 md:justify-self-end">
+            {/* Desktop CTA — entrada cometa -> cápsula full glossy con latido "lub-dub" (contrapeso en /registro) */}
+            {showRegisterCta ? (
+              <div className="hidden md:flex items-center justify-end z-10 md:justify-self-end shrink-0">
                 <motion.div
                   initial={
                     shouldSkipEntrance
@@ -160,6 +160,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                   />
                 </motion.div>
               </div>
+            ) : (
+              <div className="hidden md:block md:justify-self-end" aria-hidden="true" />
             )}
 
             {/* Cometa de entrada: recorre la base del nav de izquierda a derecha hasta el botón */}

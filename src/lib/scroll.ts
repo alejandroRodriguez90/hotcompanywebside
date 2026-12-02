@@ -41,7 +41,15 @@ export function scrollToAnchoredElement(
   if (!element) return false;
 
   if (activeLenis) {
-    activeLenis.scrollTo(element, { offset, immediate, duration });
+    // Recalcula dimensiones por si se acaba de montar otra ruta (ej. /registro -> /).
+    activeLenis.resize();
+    const shouldForce = immediate || activeLenis.isStopped;
+    activeLenis.scrollTo(element, {
+      offset,
+      immediate: shouldForce,
+      duration,
+      force: shouldForce,
+    });
     return true;
   }
 
@@ -53,7 +61,12 @@ export function scrollToAnchoredElement(
 /** Vuelve al inicio con la misma estrategia que `scrollToAnchoredElement`. */
 export function scrollToTop({ immediate = false }: ScrollOptions = {}): void {
   if (activeLenis) {
-    activeLenis.scrollTo(0, { immediate });
+    activeLenis.resize();
+    const shouldForce = immediate || activeLenis.isStopped;
+    activeLenis.scrollTo(0, {
+      immediate: shouldForce,
+      force: shouldForce,
+    });
     return;
   }
   window.scrollTo({ top: 0, behavior: 'instant' });
