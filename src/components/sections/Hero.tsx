@@ -1,4 +1,5 @@
 import React, { useRef } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import { HERO_CONTENT } from '../../lib/constants';
@@ -6,10 +7,13 @@ import { Carousel } from './Carousel';
 import { Button } from '../ui/Button';
 import { HeroVideo } from './HeroVideo';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { scrollToSectionAnchor } from '../../lib/scroll';
 
 export const Hero: React.FC = () => {
   const reducedMotion = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
 
   return (
     <section
@@ -65,9 +69,11 @@ export const Hero: React.FC = () => {
             <div className="flex flex-col sm:flex-row items-center gap-4 mb-8 w-full sm:w-auto">
               <Button
                 as="a"
-                href={HERO_CONTENT.ctaWorkerUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={HERO_CONTENT.ctaWorkerHref}
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToSectionAnchor(HERO_CONTENT.ctaWorkerHref, { pathname, navigate });
+                }}
                 variant="primary"
                 size="lg"
                 icon={<ArrowRight className="w-4 h-4" strokeWidth={1.5} />}
@@ -77,9 +83,11 @@ export const Hero: React.FC = () => {
 
               <Button
                 as="a"
-                href={HERO_CONTENT.ctaHotelUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={HERO_CONTENT.ctaHotelHref}
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToSectionAnchor(HERO_CONTENT.ctaHotelHref, { pathname, navigate });
+                }}
                 variant="secondary"
                 size="lg"
                 icon={<ArrowRight className="w-4 h-4" strokeWidth={1.5} />}

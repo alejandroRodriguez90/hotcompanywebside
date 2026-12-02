@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, CheckCircle2, Download, Volume2, VolumeX, X } from 'lucide-react';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
-import { pauseActiveLenis, resumeActiveLenis } from '../../lib/scroll';
-import { useNavigateWithLoader } from '../../context/NavigationPreloaderContext';
+import { pauseActiveLenis, resumeActiveLenis, scrollToSectionAnchor } from '../../lib/scroll';
 import { AppGalleryIcon, AppStoreIcon, GooglePlayIcon } from '../ui/StoreIcons';
 
 interface BeforeInstallPromptEvent extends Event {
@@ -181,7 +181,8 @@ function isRunningStandalone(): boolean {
 
 export const WelcomeVideoModal: React.FC<WelcomeVideoModalProps> = ({ isOpen, onClose }) => {
   const reducedMotion = useReducedMotion();
-  const { navigateWithLoader } = useNavigateWithLoader();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
 
   const dialogRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -311,11 +312,16 @@ export const WelcomeVideoModal: React.FC<WelcomeVideoModalProps> = ({ isOpen, on
   }, []);
 
   const handleRoleNavigation = useCallback(
-    (role: 'worker' | 'hotel') => {
+    (sectionHref: '#workers' | '#hoteles') => {
       onClose();
-      navigateWithLoader(`/registro?role=${role}`);
+      // Esperar un tick tras cerrar para que se restaure el overflow y Lenis antes de hacer scroll suave.
+      scrollToSectionAnchor(sectionHref, {
+        pathname,
+        navigate,
+        delayMs: 80,
+      });
     },
-    [navigateWithLoader, onClose],
+    [navigate, onClose, pathname],
   );
 
   const handleInstallClick = useCallback(async () => {
@@ -497,12 +503,12 @@ export const WelcomeVideoModal: React.FC<WelcomeVideoModalProps> = ({ isOpen, on
               <GlossyRoleButton
                 theme="worker"
                 label="Soy Worker"
-                onClick={() => handleRoleNavigation('worker')}
+                onClick={() => handleRoleNavigation('#workers')}
               />
               <GlossyRoleButton
                 theme="hotel"
                 label="Soy Hotel Aliado"
-                onClick={() => handleRoleNavigation('hotel')}
+                onClick={() => handleRoleNavigation('#hoteles')}
               />
             </div>
 

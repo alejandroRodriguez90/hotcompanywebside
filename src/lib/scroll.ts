@@ -58,3 +58,37 @@ export function scrollToTop({ immediate = false }: ScrollOptions = {}): void {
   }
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
+
+/**
+ * Navega a una sección ancla (`#workers`, `#hoteles`, etc.) desde `/` o desde otra ruta.
+ */
+export function scrollToSectionAnchor(
+  href: string,
+  {
+    pathname,
+    navigate,
+    offset = -84,
+    delayMs = 0,
+  }: {
+    pathname: string;
+    navigate: (to: string, opts?: { state?: unknown }) => void;
+    offset?: number;
+    delayMs?: number;
+  },
+): void {
+  if (pathname !== '/') {
+    navigate('/', { state: { scrollTo: href } });
+    return;
+  }
+
+  const runScroll = () => {
+    scrollToAnchoredElement(href, { offset });
+    window.history.replaceState(null, '', href);
+  };
+
+  if (delayMs > 0) {
+    window.setTimeout(runScroll, delayMs);
+  } else {
+    runScroll();
+  }
+}

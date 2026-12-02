@@ -65,6 +65,8 @@ export const COMPANY_INFO = {
 
 export const NAV_LINKS: NavLink[] = [
   { label: 'Inicio', href: '#inicio' },
+  { label: 'Workers', href: '#workers' },
+  { label: 'Hoteles', href: '#hoteles' },
   { label: 'Servicios', href: '#servicios' },
   { label: 'Cómo funciona', href: '#como-funciona' },
   { label: 'Contacto', href: '#contacto' },
@@ -79,8 +81,10 @@ export const HERO_CONTENT = {
   subtitle:
     'Una plataforma privada que integra acompañamiento profesional y hoteles aliados verificados en un entorno seguro, discreto y organizado.',
   ctaWorker: 'Soy Worker',
+  ctaWorkerHref: '#workers',
   ctaWorkerUrl: `https://wa.me/573126611763?text=${WHATSAPP_WORKER_MSG}`,
   ctaHotel: 'Soy Hotel',
+  ctaHotelHref: '#hoteles',
   ctaHotelUrl: `https://wa.me/573126611763?text=${WHATSAPP_HOTEL_MSG}`,
   // TODO: aprobación del equipo
   badge: 'Perfiles verificados · Hoteles aliados · Entorno seguro',
@@ -328,8 +332,131 @@ export const TESTIMONIALS: Testimonial[] = [
   },
 ];
 
+export interface RoleSectionPoint {
+  title: string;
+  description: string;
+  icon: 'ShieldCheck' | 'Building2' | 'Wallet' | 'SlidersHorizontal' | 'Clock' | 'UserCheck' | 'CreditCard' | 'Scale';
+}
+
+export interface RoleSectionGalleryImage {
+  src: string;
+  alt: string;
+  caption: string;
+}
+
+export interface RoleSectionContent {
+  id: 'workers' | 'hoteles';
+  badge: string;
+  titleHighlight: string;
+  titleRest: string;
+  subtitle: string;
+  ctaLabel: string;
+  ctaHref: string;
+  secondaryCtaLabel?: string;
+  secondaryCtaHref?: string;
+  notice?: string;
+  points: RoleSectionPoint[];
+  images: [RoleSectionGalleryImage, RoleSectionGalleryImage];
+}
+
+export const WORKERS_SECTION_CONTENT: RoleSectionContent = {
+  id: 'workers',
+  badge: 'PROGRAMA FUNDADORAS',
+  titleHighlight: 'Tú pones el precio.',
+  titleRest: 'Nadie se queda con lo tuyo.',
+  subtitle:
+    'Opera con autonomía, privacidad y respaldo tecnológico dentro de una comunidad filtrada desde el primer día.',
+  ctaLabel: 'Registrarme como Worker',
+  ctaHref: '/registro?tipo=worker',
+  notice:
+    '+18 · Plataforma dirigida exclusivamente a personas mayores de edad que ya ejercen de forma independiente.',
+  points: [
+    {
+      icon: 'ShieldCheck',
+      title: 'Clientes verificados con KYC',
+      description: 'Validación digital de identidad previa para filtrar solicitudes antes de conectar.',
+    },
+    {
+      icon: 'Building2',
+      title: 'Encuentros en hoteles aliados',
+      description: 'Espacios certificados y discretos integrados directamente dentro del flujo de la app.',
+    },
+    {
+      icon: 'Wallet',
+      title: 'Cero efectivo · Directo a Nequi',
+      description: 'Acuerdos digitales claros y transferencia directa sin manejo riesgoso de efectivo.',
+    },
+    {
+      icon: 'SlidersHorizontal',
+      title: 'Control total',
+      description: 'Tú defines tus tarifas, disponibilidad, horarios y con quién deseas conectar.',
+    },
+  ],
+  images: [
+    {
+      src: '/images/sections/worker-1.jpg',
+      alt: 'Prestadora independiente gestionando su agenda desde su teléfono en entorno nocturno privado',
+      caption: 'Autonomía y agenda privada',
+    },
+    {
+      src: '/images/sections/worker-2.jpg',
+      alt: 'Acompañante verificada revisando solicitudes filtradas en Hot Company',
+      caption: 'Clientes verificados KYC',
+    },
+  ],
+};
+
+export const HOTELS_SECTION_CONTENT: RoleSectionContent = {
+  id: 'hoteles',
+  badge: 'CUPOS LIMITADOS POR ZONA',
+  titleHighlight: 'Cada hora vacía es dinero perdido.',
+  titleRest: 'Véndela por franjas.',
+  subtitle:
+    'Convierte habitaciones ociosas entre jornadas en ingresos recurrentes con demanda precalificada y reservas automatizadas.',
+  ctaLabel: 'Postular mi Hotel Aliado',
+  ctaHref: '/registro?tipo=hotel',
+  secondaryCtaLabel: 'Solicitar demo por WhatsApp',
+  secondaryCtaHref: `https://wa.me/573126611763?text=${WHATSAPP_HOTEL_MSG}`,
+  points: [
+    {
+      icon: 'Clock',
+      title: 'Venta por bloques horarios',
+      description: 'Maximiza la rotación diaria monetizando franjas de baja ocupación sin afectar tu tarifa nocturna.',
+    },
+    {
+      icon: 'UserCheck',
+      title: 'Huéspedes verificados',
+      description: 'Acceso exclusivo a usuarios y prestadores previamente autenticados en la plataforma.',
+    },
+    {
+      icon: 'CreditCard',
+      title: 'Pagos digitales en la app',
+      description: 'Conciliación transparente, reservas confirmadas al instante y control operativo en tiempo real.',
+    },
+    {
+      icon: 'Scale',
+      title: 'Cumplimiento Ley 1336',
+      description: 'Operación alineada con protocolos normativos, registro obligatorio y estándares de prevención.',
+    },
+  ],
+  images: [
+    {
+      src: '/images/sections/hotel-1.jpg',
+      alt: 'Suite de hotel aliado con iluminación cálida lista para reserva por franjas horarias',
+      caption: 'Franjas de alta rotación',
+    },
+    {
+      src: '/images/sections/hotel-2.jpg',
+      alt: 'Anfitriona o gestora hotelera administrando reservas digitales desde la suite',
+      caption: 'Gestión B2B en tiempo real',
+    },
+  ],
+};
+
 export const FOOTER_LINKS = {
   plataforma: [
+    { label: 'Para Workers', href: '#workers' },
+    { label: 'Para Hoteles', href: '#hoteles' },
     { label: 'Servicios', href: '#servicios' },
     { label: 'Cómo funciona', href: '#como-funciona' },
     { label: 'Contacto', href: '#contacto' },

@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { Menu, X } from 'lucide-react';
 import { NAV_LINKS } from '../../lib/constants';
 import { useScrollDirection } from '../../hooks/useScrollDirection';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
-import { scrollToAnchoredElement } from '../../lib/scroll';
+import { scrollToSectionAnchor } from '../../lib/scroll';
 import { RegisterGlassCta } from '../ui/RegisterGlassCta';
 import { useNavigateWithLoader } from '../../context/NavigationPreloaderContext';
 
@@ -18,6 +19,8 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({ showRegisterCta = true, loaderComplete = false }) => {
   const { goToRegister } = useNavigateWithLoader();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
   const { scrollDirection, isAtTop } = useScrollDirection(12);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const reducedMotion = useReducedMotion();
@@ -41,19 +44,13 @@ export const Navbar: React.FC<NavbarProps> = ({ showRegisterCta = true, loaderCo
   };
 
   const handleLinkClick = (href: string) => {
+    const wasMobileOpen = mobileMenuOpen;
     setMobileMenuOpen(false);
-    // Desde otra ruta se recarga '/#ancla': así el scroll inicial de App también aplica.
-    if (window.location.pathname !== '/') {
-      window.location.href = `/${href}`;
-      return;
-    }
-    const scroll = () => scrollToAnchoredElement(href, { offset: -84 });
-    if (mobileMenuOpen) {
-      setTimeout(scroll, 300);
-    } else {
-      scroll();
-    }
-    window.history.replaceState(null, '', href);
+    scrollToSectionAnchor(href, {
+      pathname,
+      navigate,
+      delayMs: wasMobileOpen ? 300 : 0,
+    });
   };
 
   const navbarBase = isAtTop
@@ -98,14 +95,14 @@ export const Navbar: React.FC<NavbarProps> = ({ showRegisterCta = true, loaderCo
               </div>
             </a>
 
-            {/* Desktop Links - Centered on lg+, balanced flex on md */}
-            <div className="hidden md:flex items-center gap-1 lg:absolute lg:left-1/2 lg:-translate-x-1/2">
+            {/* Desktop Links - Centered on xl+, balanced flex on md/lg */}
+            <div className="hidden md:flex items-center gap-0.5 xl:gap-1 xl:absolute xl:left-1/2 xl:-translate-x-1/2">
               {NAV_LINKS.map((link) => (
                 <a
                   key={link.href}
                   href={link.href}
                   onClick={(e) => { e.preventDefault(); handleLinkClick(link.href); }}
-                  className="relative px-3 lg:px-5 py-2 text-sm lg:text-base font-medium text-[#A89F98] hover:text-[#F5F1EC] transition-colors duration-200 group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A13] whitespace-nowrap"
+                  className="relative px-2.5 lg:px-3 xl:px-4 py-2 text-xs lg:text-sm font-medium text-[#A89F98] hover:text-[#F5F1EC] transition-colors duration-200 group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A13] whitespace-nowrap"
                 >
                   <span className="relative z-10">{link.label}</span>
                   {/* animated underline */}
