@@ -6,47 +6,6 @@ import { useReducedMotion } from '../../hooks/useReducedMotion';
 const AUTOPLAY_INTERVAL_MS = 4500;
 const PROGRESS_TICK_MS = 50;
 
-/** Dado azul decorativo con flotación sutil en la esquina del carrusel. */
-const FloatingBlueDice: React.FC<{ reducedMotion: boolean }> = ({ reducedMotion }) => (
-  <motion.div
-    aria-hidden="true"
-    animate={
-      reducedMotion
-        ? undefined
-        : {
-            y: [0, -7, 0],
-            rotate: [-4, 4, -4],
-          }
-    }
-    transition={
-      reducedMotion
-        ? undefined
-        : {
-            duration: 4.2,
-            repeat: Infinity,
-            ease: 'easeInOut',
-          }
-    }
-    className="pointer-events-none select-none absolute -top-2 right-1 sm:top-0 sm:right-2 z-40 w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center border border-sky-300/45 shadow-[0_10px_28px_rgba(37,99,235,0.48),inset_0_1px_1px_rgba(255,255,255,0.45)]"
-    style={{
-      background: 'linear-gradient(145deg, #38BDF8 0%, #2563EB 52%, #1D4ED8 100%)',
-    }}
-  >
-    {/* Puntos del dado (cara 5) */}
-    <div className="grid grid-cols-3 grid-rows-3 gap-1 w-6 h-6 place-items-center">
-      <span className="w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_4px_rgba(255,255,255,0.8)]" />
-      <span />
-      <span className="w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_4px_rgba(255,255,255,0.8)]" />
-      <span />
-      <span className="w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_4px_rgba(255,255,255,0.8)]" />
-      <span />
-      <span className="w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_4px_rgba(255,255,255,0.8)]" />
-      <span />
-      <span className="w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_4px_rgba(255,255,255,0.8)]" />
-    </div>
-  </motion.div>
-);
-
 export const Carousel: React.FC = () => {
   const [current, setCurrent] = useState(0);
   const [elapsedMs, setElapsedMs] = useState(0);
@@ -174,12 +133,9 @@ export const Carousel: React.FC = () => {
       onBlur={() => setIsPaused(false)}
       className="relative w-full max-w-full select-none outline-none flex flex-col items-center justify-center py-2"
     >
-      {/* Dado azul flotante en esquina */}
-      <FloatingBlueDice reducedMotion={reducedMotion} />
-
       {/* ── COVERFLOW 3D VIEWPORT ───────────────────────────────── */}
       <div
-        className="relative w-full h-[320px] sm:h-[420px] md:h-[465px] flex items-center justify-center overflow-visible"
+        className="relative w-full h-[355px] sm:h-[465px] md:h-[510px] flex items-center justify-center overflow-visible"
         style={{
           perspective: isMobile ? '900px' : '1250px',
           perspectiveOrigin: '50% 50%',
@@ -189,9 +145,9 @@ export const Carousel: React.FC = () => {
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
       >
-        {/* Contenedor 1:1 para mostrar completas las piezas 1024x1024 */}
+        {/* Proporción vertical estilizada tipo pantalla de teléfono (4:5) */}
         <div
-          className="relative w-[275px] sm:w-[375px] md:w-[420px] aspect-square flex items-center justify-center"
+          className="relative w-[270px] sm:w-[355px] md:w-[390px] aspect-[4/5] flex items-center justify-center"
           style={{ transformStyle: 'preserve-3d' }}
         >
           {CAROUSEL_SLIDES.map((slide, idx) => {
@@ -204,7 +160,7 @@ export const Carousel: React.FC = () => {
             const isNeighbor = absDiff === 1;
             const isHidden = !isActive && !isNeighbor;
 
-            const stepX = isMobile ? 135 : 210;
+            const stepX = isMobile ? 140 : 215;
             const translateX = isHidden
               ? (Math.sign(diff) || 1) * (stepX * 1.5)
               : diff * stepX + (isDragging ? dragOffset * 0.45 : 0);
@@ -299,7 +255,7 @@ export const Carousel: React.FC = () => {
                       fetchPriority={idx === 0 ? 'high' : 'low'}
                       width="1024"
                       height="1024"
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover object-center"
                     />
 
                     {/* Viñeta sutil superior/inferior para mejorar contraste */}

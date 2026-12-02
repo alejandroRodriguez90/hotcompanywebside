@@ -289,6 +289,45 @@
   }
 }
 
+/* ── HOTEL CTA BLUE LIQUID SHEEN ─────────────────────────── */
+.hotel-cta-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.hotel-cta-sheen::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -60%;
+  width: 60%;
+  height: 200%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(59, 130, 246, 0.35) 35%,
+    rgba(147, 197, 253, 0.42) 50%,
+    rgba(59, 130, 246, 0.35) 65%,
+    transparent 100%
+  );
+  transform: rotate(25deg);
+  transition: left 0.75s ease;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.hotel-cta-sheen:hover::after {
+  left: 120%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hotel-cta-sheen::after,
+  .hotel-cta-sheen:hover::after {
+    transition: none;
+    left: -60%;
+  }
+}
+
 /* ── STORE BUTTON NEUTRAL SHEEN ──────────────────────────── */
 .store-btn-sheen {
   position: relative;

@@ -20,6 +20,156 @@ export interface WelcomeVideoModalProps {
 const FOCUSABLE_SELECTOR =
   'button:not([disabled]), [href], video[controls], [tabindex]:not([tabindex="-1"])';
 
+const ROLE_BUTTON_THEMES = {
+  worker: {
+    sheenClass: 'register-cta-sheen',
+    outerShadow: '0 8px 18px -4px rgba(255,106,19,0.38)',
+    ringGradient: 'linear-gradient(180deg, #FFB020 0%, #FF6A13 45%, #E10600 100%)',
+    fillGradient:
+      'linear-gradient(180deg, rgba(255,106,19,0.24) 0%, rgba(24,12,11,0.92) 52%, rgba(6,5,6,0.98) 100%)',
+    highlightGradient:
+      'linear-gradient(180deg, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0.08) 42%, transparent 100%)',
+    focusRing: 'focus-visible:ring-[#FF6A13]',
+    arrowColor: 'text-white',
+  },
+  hotel: {
+    sheenClass: 'hotel-cta-sheen',
+    outerShadow: '0 8px 18px -4px rgba(59,130,246,0.38)',
+    ringGradient: 'linear-gradient(180deg, #93C5FD 0%, #3B82F6 45%, #1D4ED8 100%)',
+    fillGradient:
+      'linear-gradient(180deg, rgba(59,130,246,0.26) 0%, rgba(12,18,34,0.92) 52%, rgba(5,8,16,0.98) 100%)',
+    highlightGradient:
+      'linear-gradient(180deg, rgba(255,255,255,0.34) 0%, rgba(191,219,254,0.10) 42%, transparent 100%)',
+    focusRing: 'focus-visible:ring-[#60A5FA]',
+    arrowColor: 'text-[#93C5FD]',
+  },
+} as const;
+
+interface GlossyRoleButtonProps {
+  theme: keyof typeof ROLE_BUTTON_THEMES;
+  label: string;
+  onClick: () => void;
+}
+
+/** Botón estático con arquitectura full-glossy de 4 capas (anillo cristalino, fondo contraste, brillo superior y sheen). */
+const GlossyRoleButton: React.FC<GlossyRoleButtonProps> = ({ theme, label, onClick }) => {
+  const palette = ROLE_BUTTON_THEMES[theme];
+
+  return (
+    <div
+      style={{
+        position: 'relative',
+        borderRadius: '9999px',
+        width: '100%',
+        boxShadow: palette.outerShadow,
+      }}
+    >
+      <button
+        type="button"
+        onClick={onClick}
+        className={`${palette.sheenClass} group relative w-full flex items-center justify-center gap-2 px-6 py-3.5 min-h-[48px] font-display font-bold text-xs sm:text-sm tracking-wide text-[#F5F1EC] select-none cursor-pointer active:scale-[0.98] transition-transform focus-visible:outline-none focus-visible:ring-2 ${palette.focusRing} focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0A0B]`}
+        style={{
+          position: 'relative',
+          background: 'transparent',
+          border: 'none',
+          borderRadius: '9999px',
+          overflow: 'hidden',
+        }}
+      >
+        {/* z-index 0: Anillo cristalino de 1.5px */}
+        <span
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            borderRadius: '9999px',
+            background: palette.ringGradient,
+            boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.45)',
+            zIndex: 0,
+          }}
+        />
+        {/* z-index 1: Fondo interior con alto contraste vertical */}
+        <span
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            inset: '1.5px',
+            borderRadius: '9998px',
+            background: palette.fillGradient,
+            zIndex: 1,
+          }}
+        />
+        {/* z-index 2: Highlight glossy convexo superior */}
+        <span
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            top: '1.5px',
+            left: '1.5px',
+            right: '1.5px',
+            height: '55%',
+            borderRadius: '9998px 9998px 40% 40%',
+            background: palette.highlightGradient,
+            pointerEvents: 'none',
+            zIndex: 2,
+          }}
+        />
+        {/* z-index 4: Contenido encima del sheen (z-index 3) */}
+        <span className="relative z-[4] inline-flex items-center justify-center gap-2">
+          <span>{label}</span>
+          <ArrowRight
+            className={`w-4 h-4 ${palette.arrowColor} transition-transform duration-200 group-hover:translate-x-0.5`}
+            strokeWidth={2}
+          />
+        </span>
+      </button>
+    </div>
+  );
+};
+
+/** Capas de superficie negro vidrio moderno con reflejo glossy superior (estilo Contact.tsx). */
+const NeutralGlassLayers: React.FC<{ radiusPx?: number }> = ({ radiusPx = 14 }) => (
+  <>
+    <span
+      aria-hidden="true"
+      style={{
+        position: 'absolute',
+        inset: 0,
+        borderRadius: `${radiusPx}px`,
+        background:
+          'linear-gradient(180deg, rgba(255,255,255,0.30) 0%, rgba(255,255,255,0.12) 55%, rgba(255,255,255,0.18) 100%)',
+        zIndex: 0,
+      }}
+    />
+    <span
+      aria-hidden="true"
+      style={{
+        position: 'absolute',
+        inset: '1px',
+        borderRadius: `${radiusPx - 1}px`,
+        background:
+          'linear-gradient(180deg, rgba(34,34,40,0.90) 0%, rgba(14,14,17,0.95) 52%, rgba(6,6,8,0.98) 100%)',
+        zIndex: 1,
+      }}
+    />
+    <span
+      aria-hidden="true"
+      style={{
+        position: 'absolute',
+        top: '1px',
+        left: '1px',
+        right: '1px',
+        height: '55%',
+        borderRadius: `${radiusPx - 1}px ${radiusPx - 1}px 40% 40%`,
+        background:
+          'linear-gradient(180deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.06) 45%, transparent 100%)',
+        pointerEvents: 'none',
+        zIndex: 2,
+      }}
+    />
+  </>
+);
+
 function isRunningStandalone(): boolean {
   if (typeof window === 'undefined') return false;
   const nav = window.navigator as Navigator & { standalone?: boolean };
@@ -106,7 +256,6 @@ export const WelcomeVideoModal: React.FC<WelcomeVideoModalProps> = ({ isOpen, on
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        // Modal obligatoria: no se cierra con Escape
         e.preventDefault();
         e.stopPropagation();
         return;
@@ -207,7 +356,7 @@ export const WelcomeVideoModal: React.FC<WelcomeVideoModalProps> = ({ isOpen, on
           transition={{ duration: reducedMotion ? 0 : 0.25 }}
           // Modal obligatoria: el clic en el fondo NO cierra la modal
           onClick={(e) => e.stopPropagation()}
-          className="fixed inset-0 z-[500] flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md"
+          className="fixed inset-0 z-[500] flex items-center justify-center p-3 sm:p-6 bg-black/70 backdrop-blur-md"
         >
           <motion.div
             ref={dialogRef}
@@ -224,14 +373,56 @@ export const WelcomeVideoModal: React.FC<WelcomeVideoModalProps> = ({ isOpen, on
             }
             transition={{ duration: reducedMotion ? 0 : 0.32, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-[92vw] sm:w-[82vw] md:w-[72vw] lg:w-[68vw] max-w-4xl max-h-[92vh] overflow-y-auto rounded-[28px] bg-[#0B0B0E] border border-white/15 p-4 sm:p-6 shadow-[0_28px_90px_-15px_rgba(0,0,0,0.95),0_0_48px_-14px_rgba(249,115,22,0.28)] outline-none"
+            className="relative w-[92vw] sm:w-[82vw] md:w-[72vw] lg:w-[68vw] max-w-4xl max-h-[92vh] overflow-y-auto rounded-[28px] p-4 sm:p-6 outline-none"
+            style={{
+              backdropFilter: 'blur(28px) saturate(180%)',
+              WebkitBackdropFilter: 'blur(28px) saturate(180%)',
+              boxShadow:
+                '0 30px 90px -15px rgba(0,0,0,0.92), 0 0 46px -14px rgba(255,106,19,0.28), 0 1px 0 rgba(255,255,255,0.12) inset',
+            }}
           >
-            {/* Resplandor ambiental sutil */}
-            <div
+            {/* z-index 0: Anillo exterior especular sutil */}
+            <span
               aria-hidden="true"
-              className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-80 h-44 rounded-full blur-3xl opacity-25"
               style={{
-                background: 'radial-gradient(circle, #EF4444 0%, #F97316 55%, transparent 80%)',
+                position: 'absolute',
+                inset: 0,
+                borderRadius: '28px',
+                background:
+                  'linear-gradient(145deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.06) 35%, rgba(255,106,19,0.16) 75%, rgba(255,255,255,0.12) 100%)',
+                zIndex: 0,
+                pointerEvents: 'none',
+              }}
+            />
+
+            {/* z-index 1: Relleno negro glass translúcido */}
+            <span
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                inset: '1px',
+                borderRadius: '27px',
+                background:
+                  'linear-gradient(180deg, rgba(24,22,26,0.78) 0%, rgba(11,11,14,0.88) 55%, rgba(6,6,8,0.94) 100%)',
+                zIndex: 1,
+                pointerEvents: 'none',
+              }}
+            />
+
+            {/* z-index 2: Reflejo glossy superior del contenedor */}
+            <span
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                top: '1px',
+                left: '1px',
+                right: '1px',
+                height: '110px',
+                borderRadius: '27px 27px 50% 50%',
+                background:
+                  'linear-gradient(180deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.02) 55%, transparent 100%)',
+                pointerEvents: 'none',
+                zIndex: 2,
               }}
             />
 
@@ -265,7 +456,7 @@ export const WelcomeVideoModal: React.FC<WelcomeVideoModalProps> = ({ isOpen, on
             </div>
 
             {/* Reproductor de video 16:9 */}
-            <div className="relative z-10 w-full aspect-video rounded-2xl overflow-hidden bg-black border border-white/12 shadow-[0_14px_40px_rgba(0,0,0,0.75)]">
+            <div className="relative z-10 w-full aspect-video rounded-2xl overflow-hidden bg-black/90 border border-white/15 shadow-[0_14px_40px_rgba(0,0,0,0.75)]">
               <video
                 ref={videoRef}
                 src="/videos/welcome-modal.mp4"
@@ -282,7 +473,7 @@ export const WelcomeVideoModal: React.FC<WelcomeVideoModalProps> = ({ isOpen, on
                 type="button"
                 onClick={handleToggleMute}
                 aria-label={isMuted ? 'Activar sonido del video' : 'Silenciar video'}
-                className="absolute bottom-3 right-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-[#0B0B0E]/85 hover:bg-[#0B0B0E] backdrop-blur-md border border-white/20 px-3 py-1.5 text-xs font-sans font-medium text-[#F5F1EC] shadow-lg transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FBBF24]"
+                className="absolute bottom-3 right-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-[#0B0B0E]/80 hover:bg-[#0B0B0E] backdrop-blur-md border border-white/20 px-3 py-1.5 text-xs font-sans font-medium text-[#F5F1EC] shadow-lg transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FBBF24]"
               >
                 {isMuted ? (
                   <>
@@ -298,55 +489,48 @@ export const WelcomeVideoModal: React.FC<WelcomeVideoModalProps> = ({ isOpen, on
               </button>
             </div>
 
-            {/* Botones principales debajo del video */}
+            {/* Botones principales full-glossy debajo del video (sin latido) */}
             <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 sm:mt-5">
-              <button
-                type="button"
+              <GlossyRoleButton
+                theme="worker"
+                label="Soy Worker"
                 onClick={() => handleRoleNavigation('worker')}
-                className="group relative flex items-center justify-center gap-2 rounded-full px-6 py-3.5 font-display text-xs sm:text-sm font-bold tracking-wide text-white shadow-[0_12px_30px_-8px_rgba(239,68,68,0.55)] hover:brightness-110 active:scale-[0.985] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FBBF24] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0B0E]"
-                style={{
-                  background: 'linear-gradient(135deg, #EF4444 0%, #F97316 100%)',
-                }}
-              >
-                <span>Soy Worker</span>
-                <ArrowRight
-                  className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5"
-                  strokeWidth={2}
-                />
-              </button>
-
-              <button
-                type="button"
+              />
+              <GlossyRoleButton
+                theme="hotel"
+                label="Soy Hotel Aliado"
                 onClick={() => handleRoleNavigation('hotel')}
-                className="group relative flex items-center justify-center gap-2 rounded-full px-6 py-3.5 font-display text-xs sm:text-sm font-bold tracking-wide text-[#F5F1EC] bg-[#141418] hover:bg-[#1A1A20] border border-[#FBBF24]/70 hover:border-[#FBBF24] shadow-[0_10px_28px_-12px_rgba(251,191,36,0.35)] active:scale-[0.985] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FBBF24] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0B0E]"
-              >
-                <span>Soy Hotel Aliado</span>
-                <ArrowRight
-                  className="w-4 h-4 text-[#FBBF24] transition-transform duration-200 group-hover:translate-x-0.5"
-                  strokeWidth={2}
-                />
-              </button>
+              />
             </div>
 
-            {/* Barra discreta PWA y tiendas */}
-            <div className="relative z-10 mt-4 pt-3.5 border-t border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-3">
+            {/* Barra inferior PWA y tiendas con estilo negro vidrio glossy */}
+            <div className="relative z-10 mt-4 pt-3.5 border-t border-white/[0.10] flex flex-col sm:flex-row items-center justify-between gap-3">
               <div className="flex flex-col items-center sm:items-start gap-1">
                 <button
                   type="button"
                   onClick={handleInstallClick}
-                  className="inline-flex items-center gap-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 px-3.5 py-1.5 text-xs font-sans font-medium text-[#F5F1EC] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FBBF24]"
+                  className="store-btn-sheen relative inline-flex items-center justify-center gap-2 rounded-[14px] px-4 py-2 text-xs font-sans font-medium text-[#F5F1EC] select-none hover:-translate-y-0.5 active:scale-[0.98] transition-transform duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FBBF24]"
+                  style={{
+                    background: 'transparent',
+                    border: 'none',
+                    overflow: 'hidden',
+                    boxShadow: '0 8px 20px -8px rgba(0,0,0,0.75)',
+                  }}
                 >
-                  {isInstalled ? (
-                    <>
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#25D366]" strokeWidth={2} />
-                      <span>App instalada</span>
-                    </>
-                  ) : (
-                    <>
-                      <Download className="w-3.5 h-3.5 text-[#FBBF24]" strokeWidth={2} />
-                      <span>Instalar App</span>
-                    </>
-                  )}
+                  <NeutralGlassLayers radiusPx={14} />
+                  <span className="relative z-[4] inline-flex items-center gap-2">
+                    {isInstalled ? (
+                      <>
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#25D366]" strokeWidth={2} />
+                        <span>App instalada</span>
+                      </>
+                    ) : (
+                      <>
+                        <Download className="w-3.5 h-3.5 text-[#FBBF24]" strokeWidth={2} />
+                        <span>Instalar App</span>
+                      </>
+                    )}
+                  </span>
                 </button>
                 {installHint && (
                   <p className="text-[11px] font-sans text-[#A89F98] text-center sm:text-left">
@@ -355,22 +539,30 @@ export const WelcomeVideoModal: React.FC<WelcomeVideoModalProps> = ({ isOpen, on
                 )}
               </div>
 
-              {/* Badges de tiendas con etiqueta "Pronto" */}
+              {/* Badges de tiendas glass con reflejo superior y etiqueta "Pronto" */}
               <div className="flex flex-wrap items-center justify-center gap-2">
                 {[
-                  { id: 'appstore', label: 'App Store', icon: <AppStoreIcon size={14} /> },
-                  { id: 'googleplay', label: 'Google Play', icon: <GooglePlayIcon size={14} /> },
-                  { id: 'appgallery', label: 'AppGallery', icon: <AppGalleryIcon size={14} /> },
+                  { id: 'appstore', label: 'App Store', icon: <AppStoreIcon size={15} /> },
+                  { id: 'googleplay', label: 'Google Play', icon: <GooglePlayIcon size={15} /> },
+                  { id: 'appgallery', label: 'AppGallery', icon: <AppGalleryIcon size={15} /> },
                 ].map((store) => (
                   <div
                     key={store.id}
                     aria-label={`${store.label}: Pronto`}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.04] border border-white/[0.09] px-2.5 py-1 text-[11px] text-[#A89F98]"
+                    className="store-btn-sheen relative inline-flex items-center gap-2 rounded-[14px] px-3 py-1.5 text-[11px] text-[#F5F1EC] select-none"
+                    style={{
+                      background: 'transparent',
+                      overflow: 'hidden',
+                      boxShadow: '0 8px 18px -8px rgba(0,0,0,0.7)',
+                    }}
                   >
-                    <span className="text-[#F5F1EC]/80">{store.icon}</span>
-                    <span className="font-sans">{store.label}</span>
-                    <span className="rounded-full bg-[#FBBF24]/15 border border-[#FBBF24]/30 px-1.5 py-[1px] font-mono text-[9px] uppercase tracking-wider text-[#FBBF24]">
-                      Pronto
+                    <NeutralGlassLayers radiusPx={14} />
+                    <span className="relative z-[4] inline-flex items-center gap-1.5">
+                      <span className="text-[#F5F1EC]/90 shrink-0">{store.icon}</span>
+                      <span className="font-sans font-medium text-[#F5F1EC]/90">{store.label}</span>
+                      <span className="rounded-full bg-[#FBBF24]/15 border border-[#FBBF24]/35 px-1.5 py-[1px] font-mono text-[9px] uppercase tracking-wider text-[#FBBF24]">
+                        Pronto
+                      </span>
                     </span>
                   </div>
                 ))}
