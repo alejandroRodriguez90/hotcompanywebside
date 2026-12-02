@@ -107,7 +107,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </a>
 
             {/* Desktop Links — Isla dinámica glassmorphism exclusiva para los enlaces */}
-            <div className="hidden md:flex items-center justify-center gap-0.5 xl:gap-1 md:justify-self-center nav-glass-island rounded-full px-1.5 py-1 lg:px-2.5 lg:py-1.5 max-w-full">
+            <div className="hidden md:flex items-center justify-center gap-0.5 xl:gap-1 md:justify-self-center nav-glass-island rounded-full px-2 py-1 lg:px-2.5 lg:py-1 max-w-full">
               {NAV_LINKS.map((link) => (
                 <a
                   key={link.href}
