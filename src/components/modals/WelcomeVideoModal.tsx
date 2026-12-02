@@ -373,15 +373,15 @@ export const WelcomeVideoModal: React.FC<WelcomeVideoModalProps> = ({ isOpen, on
             }
             transition={{ duration: reducedMotion ? 0 : 0.32, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-[92vw] sm:w-[82vw] md:w-[72vw] lg:w-[68vw] max-w-4xl max-h-[92vh] overflow-y-auto rounded-[28px] p-4 sm:p-6 outline-none"
+            className="relative w-[92vw] sm:w-[82vw] md:w-[72vw] lg:w-[68vw] max-w-4xl rounded-[28px] overflow-hidden outline-none"
             style={{
               backdropFilter: 'blur(28px) saturate(180%)',
               WebkitBackdropFilter: 'blur(28px) saturate(180%)',
               boxShadow:
-                '0 30px 90px -15px rgba(0,0,0,0.92), 0 0 46px -14px rgba(255,106,19,0.28), 0 1px 0 rgba(255,255,255,0.12) inset',
+                '0 28px 80px -12px rgba(225,6,0,0.32), 0 0 42px -8px rgba(255,106,19,0.24), 0 22px 50px -12px rgba(0,0,0,0.92)',
             }}
           >
-            {/* z-index 0: Anillo exterior especular sutil */}
+            {/* z-index 0: Anillo 1.5px con degradado cálido suavizado */}
             <span
               aria-hidden="true"
               style={{
@@ -389,38 +389,39 @@ export const WelcomeVideoModal: React.FC<WelcomeVideoModalProps> = ({ isOpen, on
                 inset: 0,
                 borderRadius: '28px',
                 background:
-                  'linear-gradient(145deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.06) 35%, rgba(255,106,19,0.16) 75%, rgba(255,255,255,0.12) 100%)',
+                  'linear-gradient(180deg, rgba(255,176,32,0.58) 0%, rgba(255,106,19,0.46) 45%, rgba(225,6,0,0.42) 100%)',
+                boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.35)',
                 zIndex: 0,
                 pointerEvents: 'none',
               }}
             />
 
-            {/* z-index 1: Relleno negro glass translúcido */}
+            {/* z-index 1: Relleno negro con tinte cálido translúcido */}
             <span
               aria-hidden="true"
               style={{
                 position: 'absolute',
-                inset: '1px',
-                borderRadius: '27px',
+                inset: '1.5px',
+                borderRadius: '26.5px',
                 background:
-                  'linear-gradient(180deg, rgba(24,22,26,0.78) 0%, rgba(11,11,14,0.88) 55%, rgba(6,6,8,0.94) 100%)',
+                  'linear-gradient(180deg, rgba(36,19,16,0.88) 0%, rgba(12,11,14,0.94) 52%, rgba(6,5,6,0.97) 100%)',
                 zIndex: 1,
                 pointerEvents: 'none',
               }}
             />
 
-            {/* z-index 2: Reflejo glossy superior del contenedor */}
+            {/* z-index 2: Reflejo glossy superior nítido y compacto */}
             <span
               aria-hidden="true"
               style={{
                 position: 'absolute',
-                top: '1px',
-                left: '1px',
-                right: '1px',
-                height: '110px',
-                borderRadius: '27px 27px 50% 50%',
+                top: '1.5px',
+                left: '1.5px',
+                right: '1.5px',
+                height: '46px',
+                borderRadius: '26.5px 26.5px 40% 40%',
                 background:
-                  'linear-gradient(180deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.02) 55%, transparent 100%)',
+                  'linear-gradient(180deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.04) 48%, transparent 100%)',
                 pointerEvents: 'none',
                 zIndex: 2,
               }}
@@ -431,13 +432,15 @@ export const WelcomeVideoModal: React.FC<WelcomeVideoModalProps> = ({ isOpen, on
               type="button"
               onClick={onClose}
               aria-label="Cerrar bienvenida"
-              className="absolute top-3.5 right-3.5 z-20 w-7 h-7 rounded-full bg-white/[0.04] hover:bg-white/[0.12] border border-white/10 flex items-center justify-center text-[#A89F98]/55 hover:text-[#F5F1EC] opacity-60 hover:opacity-100 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FBBF24]"
+              className="absolute top-3.5 right-3.5 z-20 w-7 h-7 rounded-full bg-white/[0.06] hover:bg-white/[0.15] border border-white/15 flex items-center justify-center text-[#A89F98]/80 hover:text-[#F5F1EC] opacity-75 hover:opacity-100 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FBBF24]"
             >
               <X className="w-3.5 h-3.5" strokeWidth={1.75} />
             </button>
 
-            {/* Encabezado compacto */}
-            <div className="relative z-10 flex items-center justify-between gap-3 pr-9 mb-3 sm:mb-4">
+            {/* Contenedor interior scrollable para que las capas cubran todo el marco */}
+            <div className="relative z-10 max-h-[92vh] overflow-y-auto p-4 sm:p-6">
+              {/* Encabezado compacto */}
+              <div className="flex items-center justify-between gap-3 pr-9 mb-3 sm:mb-4">
               <div className="flex items-center gap-2.5 min-w-0">
                 <span
                   aria-hidden="true"
@@ -566,6 +569,7 @@ export const WelcomeVideoModal: React.FC<WelcomeVideoModalProps> = ({ isOpen, on
                     </span>
                   </div>
                 ))}
+              </div>
               </div>
             </div>
           </motion.div>
