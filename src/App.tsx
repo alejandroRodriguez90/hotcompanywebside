@@ -8,6 +8,7 @@ import { CustomCursor } from './components/layout/CustomCursor';
 import { Loader } from './components/layout/Loader';
 import { IncentiveModal } from './components/ui/IncentiveModal';
 import { StickyConversionBar } from './components/ui/StickyConversionBar';
+import { WelcomeVideoModal } from './components/modals/WelcomeVideoModal';
 import { NavigationPreloaderProvider } from './context/NavigationPreloaderContext';
 import { Home } from './pages/Home';
 import { NotFound } from './pages/NotFound';
@@ -22,14 +23,22 @@ const HERO_ANCHOR = '#inicio';
 
 // Garantiza que el modal de incentivo se muestre una sola vez por carga de página (se resetea en F5).
 let hasShownIncentive = false;
+// Garantiza que la modal obligatoria de bienvenida se muestre una sola vez por carga de página (se resetea en F5).
+let hasDismissedWelcome = false;
 
 function AppShell({ loaderComplete }: { loaderComplete: boolean }) {
   const { pathname } = useLocation();
   const isRegisterRoute = pathname === '/registro';
   const [showIncentiveModal, setShowIncentiveModal] = useState(false);
+  const [showWelcomeModal, setShowWelcomeModal] = useState(false);
 
   useEffect(() => {
-    if (!loaderComplete || isRegisterRoute || hasShownIncentive) return;
+    if (!loaderComplete || isRegisterRoute || hasDismissedWelcome) return;
+    setShowWelcomeModal(true);
+  }, [loaderComplete, isRegisterRoute, showWelcomeModal]);
+
+  useEffect(() => {
+    if (!loaderComplete || isRegisterRoute || showWelcomeModal || hasShownIncentive) return;
 
     let ticking = false;
 
@@ -56,7 +65,7 @@ function AppShell({ loaderComplete }: { loaderComplete: boolean }) {
 
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, [loaderComplete, isRegisterRoute]);
+  }, [loaderComplete, isRegisterRoute, showWelcomeModal]);
 
   return (
     <div className="flex flex-col min-h-screen text-[#F5F1EC]">
@@ -129,20 +138,29 @@ function AppShell({ loaderComplete }: { loaderComplete: boolean }) {
       {/* Pie de Página Corporativo */}
       {!isRegisterRoute && <Footer />}
 
-      {/* Modal de incentivo Credihots (30% de scroll, excluido en /registro) */}
+      {/* Modal obligatoria de bienvenida con video y PWA (z-[500], debajo de Loader z-[99999]) */}
+      <WelcomeVideoModal
+        isOpen={showWelcomeModal && !isRegisterRoute}
+        onClose={() => {
+          hasDismissedWelcome = true;
+          setShowWelcomeModal(false);
+        }}
+      />
+
+      {/* Modal de incentivo Credihots (30% de scroll, excluido en /registro y mientras bienvenida está abierta) */}
       <IncentiveModal
-        isOpen={showIncentiveModal && !isRegisterRoute}
+        isOpen={showIncentiveModal && !isRegisterRoute && !showWelcomeModal}
         onClose={() => {
           hasShownIncentive = true;
           setShowIncentiveModal(false);
         }}
       />
 
-      {/* Sticky bar de notificaciones tipo chat (excluida en /registro, pausada con modal) */}
+      {/* Sticky bar de notificaciones tipo chat (excluida en /registro, pausada con modales) */}
       {!isRegisterRoute && (
         <StickyConversionBar
           enabled={loaderComplete && !isRegisterRoute}
-          suppressed={showIncentiveModal}
+          suppressed={showIncentiveModal || showWelcomeModal}
         />
       )}
     </div>

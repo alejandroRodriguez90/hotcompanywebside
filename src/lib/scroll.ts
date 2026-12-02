@@ -7,6 +7,16 @@ export const setActiveLenis = (instance: Lenis | null): void => {
   activeLenis = instance;
 };
 
+/** Pausa temporalmente el scroll suave global de Lenis (por ejemplo al abrir un modal bloqueante). */
+export const pauseActiveLenis = (): void => {
+  activeLenis?.stop();
+};
+
+/** Reanuda el scroll suave global de Lenis tras cerrar un modal bloqueante. */
+export const resumeActiveLenis = (): void => {
+  activeLenis?.start();
+};
+
 interface ScrollOptions {
   immediate?: boolean;
   offset?: number;

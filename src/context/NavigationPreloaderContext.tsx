@@ -96,11 +96,12 @@ export const NavigationPreloaderProvider: React.FC<{ children: React.ReactNode }
       options?.event?.preventDefault();
 
       if (isTransitioningRef.current) return;
-      if (pathname === to) return;
+      const targetPathname = to.split('?')[0];
+      if (pathname === targetPathname && !to.includes('?')) return;
 
       isTransitioningRef.current = true;
 
-      if (to === '/registro') {
+      if (targetPathname === '/registro') {
         // Precargamos el chunk lazy de Register en paralelo mientras corre el preloader.
         void import('../pages/Register');
       }

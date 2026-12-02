@@ -3,15 +3,57 @@ import { motion } from 'motion/react';
 import { CAROUSEL_SLIDES } from '../../lib/constants';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 
-const AUTOPLAY_INTERVAL = 5000;
+const AUTOPLAY_INTERVAL_MS = 4500;
+const PROGRESS_TICK_MS = 50;
+
+/** Dado azul decorativo con flotación sutil en la esquina del carrusel. */
+const FloatingBlueDice: React.FC<{ reducedMotion: boolean }> = ({ reducedMotion }) => (
+  <motion.div
+    aria-hidden="true"
+    animate={
+      reducedMotion
+        ? undefined
+        : {
+            y: [0, -7, 0],
+            rotate: [-4, 4, -4],
+          }
+    }
+    transition={
+      reducedMotion
+        ? undefined
+        : {
+            duration: 4.2,
+            repeat: Infinity,
+            ease: 'easeInOut',
+          }
+    }
+    className="pointer-events-none select-none absolute -top-2 right-1 sm:top-0 sm:right-2 z-40 w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center border border-sky-300/45 shadow-[0_10px_28px_rgba(37,99,235,0.48),inset_0_1px_1px_rgba(255,255,255,0.45)]"
+    style={{
+      background: 'linear-gradient(145deg, #38BDF8 0%, #2563EB 52%, #1D4ED8 100%)',
+    }}
+  >
+    {/* Puntos del dado (cara 5) */}
+    <div className="grid grid-cols-3 grid-rows-3 gap-1 w-6 h-6 place-items-center">
+      <span className="w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_4px_rgba(255,255,255,0.8)]" />
+      <span />
+      <span className="w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_4px_rgba(255,255,255,0.8)]" />
+      <span />
+      <span className="w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_4px_rgba(255,255,255,0.8)]" />
+      <span />
+      <span className="w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_4px_rgba(255,255,255,0.8)]" />
+      <span />
+      <span className="w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_4px_rgba(255,255,255,0.8)]" />
+    </div>
+  </motion.div>
+);
 
 export const Carousel: React.FC = () => {
   const [current, setCurrent] = useState(0);
+  const [elapsedMs, setElapsedMs] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [dragOffset, setDragOffset] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
-  const [canHover, setCanHover] = useState(true);
   const [isHovered, setIsHovered] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
 
@@ -19,47 +61,59 @@ export const Carousel: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const dragStartRef = useRef<number>(0);
   const isDraggingRef = useRef<boolean>(false);
+  const lastTickRef = useRef<number | null>(null);
 
   const total = CAROUSEL_SLIDES.length;
 
-  // Responsive and hover capability detector
   useEffect(() => {
     const checkViewport = () => {
       setIsMobile(window.innerWidth < 640);
-      setCanHover(window.matchMedia('(hover: hover) and (pointer: fine)').matches);
     };
     checkViewport();
     window.addEventListener('resize', checkViewport, { passive: true });
     return () => window.removeEventListener('resize', checkViewport);
   }, []);
 
-  const isTouch = !canHover;
-  const isRevealed = !isDragging && (isTouch || isHovered || isFocused);
-
   const goTo = useCallback(
     (index: number) => {
       setCurrent((index + total) % total);
-      setIsHovered(false);
-      setIsFocused(false);
+      setElapsedMs(0);
+      lastTickRef.current = null;
     },
-    [total]
+    [total],
   );
 
   const next = useCallback(() => goTo(current + 1), [current, goTo]);
   const prev = useCallback(() => goTo(current - 1), [current, goTo]);
 
-  // Autoplay (5s, paused while hovered, focused, dragging or reduced-motion)
+  const autoplayPaused = reducedMotion || isPaused || isDragging || isHovered || isFocused;
+
+  // Autoplay sincronizado con el progreso de la píldora activa (4500 ms)
   useEffect(() => {
-    if (reducedMotion || isPaused || isDragging || isHovered || isFocused) return;
+    if (autoplayPaused) {
+      lastTickRef.current = null;
+      return;
+    }
 
-    const timer = setInterval(() => {
-      next();
-    }, AUTOPLAY_INTERVAL);
+    lastTickRef.current = performance.now();
+    const interval = window.setInterval(() => {
+      const now = performance.now();
+      const delta = lastTickRef.current !== null ? now - lastTickRef.current : PROGRESS_TICK_MS;
+      lastTickRef.current = now;
 
-    return () => clearInterval(timer);
-  }, [next, isPaused, isDragging, isHovered, isFocused, reducedMotion]);
+      setElapsedMs((prevElapsed) => {
+        const nextElapsed = prevElapsed + delta;
+        if (nextElapsed >= AUTOPLAY_INTERVAL_MS) {
+          setCurrent((prevCurrent) => (prevCurrent + 1) % total);
+          return 0;
+        }
+        return nextElapsed;
+      });
+    }, PROGRESS_TICK_MS);
 
-  // Keyboard navigation
+    return () => window.clearInterval(interval);
+  }, [autoplayPaused, total]);
+
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowLeft') {
       e.preventDefault();
@@ -70,7 +124,7 @@ export const Carousel: React.FC = () => {
     }
   };
 
-  // Drag / Swipe handling con umbral de 8px (evita disparar estado de arrastre en clicks y reduce INP)
+  // Drag / Swipe handling con umbral de 8px
   const handlePointerDown = (e: React.PointerEvent) => {
     if (e.button !== 0) return;
     dragStartRef.current = e.clientX;
@@ -104,13 +158,14 @@ export const Carousel: React.FC = () => {
   };
 
   const activeSlide = CAROUSEL_SLIDES[current];
+  const activeProgressPct = Math.min((elapsedMs / AUTOPLAY_INTERVAL_MS) * 100, 100);
 
   return (
     <div
       ref={containerRef}
       role="region"
       aria-roledescription="carrusel"
-      aria-label="Galería de proyectos digitales"
+      aria-label="Beneficios principales de Hot Company"
       tabIndex={0}
       onKeyDown={handleKeyDown}
       onMouseEnter={() => setIsPaused(true)}
@@ -119,11 +174,14 @@ export const Carousel: React.FC = () => {
       onBlur={() => setIsPaused(false)}
       className="relative w-full max-w-full select-none outline-none flex flex-col items-center justify-center py-2"
     >
-      {/* ── COVERFLOW VIEWPORT ─────────────────────────────────── */}
+      {/* Dado azul flotante en esquina */}
+      <FloatingBlueDice reducedMotion={reducedMotion} />
+
+      {/* ── COVERFLOW 3D VIEWPORT ───────────────────────────────── */}
       <div
-        className="relative w-full h-[380px] sm:h-[490px] md:h-[530px] flex items-center justify-center overflow-visible"
+        className="relative w-full h-[320px] sm:h-[420px] md:h-[465px] flex items-center justify-center overflow-visible"
         style={{
-          perspective: isMobile ? '800px' : '1200px',
+          perspective: isMobile ? '900px' : '1250px',
           perspectiveOrigin: '50% 50%',
         }}
         onPointerDown={handlePointerDown}
@@ -131,13 +189,12 @@ export const Carousel: React.FC = () => {
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
       >
-        {/* Slides Container: Proporción 3:4 (~400x520 en escritorio, ~270x360 en móvil) */}
+        {/* Contenedor 1:1 para mostrar completas las piezas 1024x1024 */}
         <div
-          className="relative w-[270px] sm:w-[370px] md:w-[400px] aspect-[3/4] flex items-center justify-center"
+          className="relative w-[275px] sm:w-[375px] md:w-[420px] aspect-square flex items-center justify-center"
           style={{ transformStyle: 'preserve-3d' }}
         >
           {CAROUSEL_SLIDES.map((slide, idx) => {
-            // Distancia cíclica más corta al activo
             let diff = idx - current;
             while (diff > total / 2) diff -= total;
             while (diff < -total / 2) diff += total;
@@ -147,17 +204,15 @@ export const Carousel: React.FC = () => {
             const isNeighbor = absDiff === 1;
             const isHidden = !isActive && !isNeighbor;
 
-            // Coordenadas coverflow minimalista:
-            // Activo al centro grande y de frente. Vecinos escalados a ~0.8, rotateY ±12°, ligeramente abajo/atrás
-            const stepX = isMobile ? 140 : 220;
+            const stepX = isMobile ? 135 : 210;
             const translateX = isHidden
-              ? (Math.sign(diff) || 1) * (stepX * 1.6)
+              ? (Math.sign(diff) || 1) * (stepX * 1.5)
               : diff * stepX + (isDragging ? dragOffset * 0.45 : 0);
-            const translateY = isActive ? 0 : 16;
-            const translateZ = isActive ? 0 : isHidden ? -260 : -140;
-            const rotateY = isActive ? 0 : diff > 0 ? -12 : 12;
-            const scale = isActive ? 1 : isHidden ? 0.65 : 0.8;
-            const opacity = isActive ? 1 : isHidden ? 0 : 0.7;
+            const translateY = isActive ? 0 : 12;
+            const translateZ = isActive ? 0 : isHidden ? -260 : -130;
+            const rotateY = isActive ? 0 : diff > 0 ? -14 : 14;
+            const scale = isActive ? 1 : isHidden ? 0.7 : 0.88;
+            const opacity = isActive ? 1 : isHidden ? 0 : 0.62;
             const zIndex = isActive ? 30 : isHidden ? 0 : 10;
 
             const targetTransform = {
@@ -195,7 +250,7 @@ export const Carousel: React.FC = () => {
                   type: 'spring',
                   stiffness: 220,
                   damping: 28,
-                  mass: 0.7,
+                  mass: 0.72,
                 }}
                 className="absolute inset-0 select-none will-change-transform"
                 style={{
@@ -205,11 +260,12 @@ export const Carousel: React.FC = () => {
                   pointerEvents: isHidden ? 'none' : 'auto',
                   visibility: isHidden ? 'hidden' : 'visible',
                   display: reducedMotion && !isActive ? 'none' : 'block',
+                  filter: !reducedMotion && isNeighbor ? 'blur(1.5px)' : 'none',
                 }}
                 title={isActive ? 'Arrastrar' : `Ver ${slide.title}`}
                 aria-hidden={!isActive}
               >
-                {/* ── Tarjeta Passepartout: fondo #050505, radio 40px, padding 10-12px ── */}
+                {/* Marco tipo pantalla de teléfono / passepartout oscuro */}
                 <div
                   onMouseEnter={() => {
                     if (isActive) setIsHovered(true);
@@ -223,119 +279,78 @@ export const Carousel: React.FC = () => {
                   onBlur={() => {
                     if (isActive) setIsFocused(false);
                   }}
-                  className={`w-full h-full rounded-[40px] p-2.5 sm:p-3 bg-[#050505] relative overflow-hidden ${
-                    isActive ? 'active:cursor-grabbing' : 'hover:opacity-90'
+                  className={`w-full h-full rounded-[34px] sm:rounded-[38px] p-2 sm:p-2.5 bg-[#0B0B0E] relative overflow-hidden ${
+                    isActive ? 'active:cursor-grabbing' : 'hover:opacity-95'
                   }`}
                   style={{
                     border: '1px solid rgba(255, 255, 255, 0.14)',
                     boxShadow: isActive
-                      ? '0 30px 80px -20px rgba(0,0,0,0.95), 0 0 45px -10px rgba(255,106,19,0.35), inset 0 1px 1px rgba(255,255,255,0.25), inset 0 -2px 4px rgba(0,0,0,0.8)'
-                      : '0 16px 45px -15px rgba(0,0,0,0.85), inset 0 1px 1px rgba(255,255,255,0.15)',
+                      ? '0 30px 80px -20px rgba(0,0,0,0.95), 0 0 42px -10px rgba(249,115,22,0.38), inset 0 1px 1px rgba(255,255,255,0.22)'
+                      : '0 16px 45px -15px rgba(0,0,0,0.85), inset 0 1px 1px rgba(255,255,255,0.12)',
                   }}
                 >
-                  {/* Borde especular 145deg */}
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 rounded-[40px] pointer-events-none z-10"
-                    style={{
-                      padding: '1px',
-                      background:
-                        'linear-gradient(145deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0.05) 35%, transparent 60%, rgba(255,255,255,0.1) 100%)',
-                      mask: 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)',
-                      WebkitMask: 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)',
-                      maskComposite: 'exclude',
-                      WebkitMaskComposite: 'destination-out',
-                    }}
-                  />
-
-                  {/* Contenedor concéntrico para la imagen (no toca el borde exterior) */}
-                  <div
-                    className="w-full h-full rounded-[28px] sm:rounded-[30px] overflow-hidden bg-[#0A0A0B] relative"
-                    style={{ aspectRatio: '680 / 906' }}
-                  >
+                  {/* Contenedor interno redondeado */}
+                  <div className="w-full h-full rounded-[26px] sm:rounded-[30px] overflow-hidden bg-[#0A0A0B] relative">
                     <img
                       src={slide.src}
                       alt={slide.alt}
                       loading={idx === 0 ? 'eager' : 'lazy'}
                       decoding={idx === 0 ? 'sync' : 'async'}
                       fetchPriority={idx === 0 ? 'high' : 'low'}
-                      width="680"
-                      height="906"
-                      style={{ aspectRatio: '680 / 906' }}
-                      className="w-full h-full object-cover transition-transform duration-500 hover:scale-[1.02]"
+                      width="1024"
+                      height="1024"
+                      className="w-full h-full object-cover"
                     />
 
-                    {/* Sombra y viñeta interna sutil */}
+                    {/* Viñeta sutil superior/inferior para mejorar contraste */}
                     <div
                       aria-hidden="true"
                       className="absolute inset-0 pointer-events-none"
                       style={{
                         background:
-                          'radial-gradient(ellipse at 50% 20%, transparent 60%, rgba(5,5,5,0.5) 100%), linear-gradient(to top, rgba(5,5,5,0.85) 0%, transparent 40%)',
+                          'linear-gradient(to bottom, rgba(11,11,14,0.48) 0%, transparent 32%, transparent 72%, rgba(11,11,14,0.35) 100%)',
                       }}
                     />
 
-                    {/* ── Hover en tarjeta activa: panel de información con Motion ── */}
-                    {isActive && (
-                      <motion.div
-                        initial={false}
-                        animate={
-                          reducedMotion
-                            ? { opacity: 1, y: 0, visibility: 'visible' }
-                            : {
-                                opacity: isRevealed ? 1 : 0,
-                                y: isRevealed ? 0 : 16,
-                                visibility: isRevealed ? 'visible' : 'hidden',
-                              }
-                        }
-                        transition={{ duration: 0.3, ease: 'easeOut' }}
-                        className="absolute inset-x-0 bottom-0 p-4 sm:p-5 pt-10 flex flex-col gap-1.5 z-20 pointer-events-none"
-                        style={{
-                          background:
-                            'linear-gradient(to top, rgba(5,5,5,0.95) 0%, rgba(5,5,5,0.78) 65%, transparent 100%)',
-                        }}
-                      >
-                        <motion.div
-                          initial={false}
-                          animate={
-                            reducedMotion
-                              ? { opacity: 1, y: 0 }
-                              : {
-                                  opacity: isRevealed ? 1 : 0,
-                                  y: isRevealed ? 0 : 6,
-                                }
-                          }
-                          transition={{ duration: 0.28, ease: 'easeOut' }}
-                          className="flex items-center gap-2"
+                    {/* Tarjeta flotante glassmorphism con borde dorado/naranja */}
+                    <motion.div
+                      initial={false}
+                      animate={
+                        reducedMotion
+                          ? { opacity: isActive ? 1 : 0.8, y: 0 }
+                          : isActive
+                            ? { opacity: 1, y: [0, -4, 0] }
+                            : { opacity: 0.78, y: 0 }
+                      }
+                      transition={
+                        reducedMotion || !isActive
+                          ? { duration: 0.25 }
+                          : {
+                              y: { duration: 3.6, repeat: Infinity, ease: 'easeInOut' },
+                              opacity: { duration: 0.25 },
+                            }
+                      }
+                      className="pointer-events-none absolute top-3 left-3 right-3 sm:top-3.5 sm:left-3.5 sm:right-auto sm:max-w-[90%] z-20 rounded-2xl bg-[#0B0B0E]/82 backdrop-blur-md px-3.5 py-2.5 border border-[#FBBF24]/55 shadow-[0_12px_28px_rgba(0,0,0,0.65),0_0_18px_-4px_rgba(249,115,22,0.45)]"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <span
+                          aria-hidden="true"
+                          className="text-base sm:text-lg leading-none shrink-0"
                         >
-                          <span className="w-2 h-2 rounded-full bg-[#FF6A13] shrink-0" aria-hidden="true" />
-                          <h4 className="font-display font-bold text-xs sm:text-sm text-[#F5F1EC] leading-tight tracking-wide">
+                          {slide.emoji}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="font-display font-bold text-[11px] sm:text-xs text-[#F5F1EC] leading-tight truncate">
                             {slide.title}
-                          </h4>
-                        </motion.div>
-                        <motion.p
-                          initial={false}
-                          animate={
-                            reducedMotion
-                              ? { opacity: 1, y: 0 }
-                              : {
-                                  opacity: isRevealed ? 1 : 0,
-                                  y: isRevealed ? 0 : 8,
-                                }
-                          }
-                          transition={{
-                            duration: 0.3,
-                            delay: reducedMotion || !isRevealed ? 0 : 0.08,
-                            ease: 'easeOut',
-                          }}
-                          className="font-sans text-[11px] sm:text-xs text-[#A89F98] leading-relaxed line-clamp-2 pl-4"
-                        >
-                          {slide.description}
-                        </motion.p>
-                      </motion.div>
-                    )}
+                          </p>
+                          <p className="font-sans text-[10px] sm:text-[11px] text-[#FBBF24] leading-tight mt-0.5 truncate">
+                            {slide.subtitle}
+                          </p>
+                        </div>
+                      </div>
+                    </motion.div>
 
-                    {/* Overlay oscurecimiento suave para vecinas */}
+                    {/* Oscurecimiento suave para tarjetas vecinas */}
                     {!isActive && (
                       <div
                         aria-hidden="true"
@@ -350,9 +365,9 @@ export const Carousel: React.FC = () => {
         </div>
       </div>
 
-      {/* ── (b) Indicador de puntos en píldora de vidrio centrada debajo ── */}
+      {/* ── Píldoras inferiores con progreso de 4500ms ─────────── */}
       <div
-        className="mt-4 sm:mt-5 flex items-center gap-2 px-3.5 py-1.5 glass rounded-full z-40 border border-white/12"
+        className="mt-4 sm:mt-5 flex items-center gap-2 px-3.5 py-2 glass rounded-full z-40 border border-white/12"
         role="tablist"
         aria-label="Paginación de diapositivas"
       >
@@ -364,22 +379,33 @@ export const Carousel: React.FC = () => {
               type="button"
               role="tab"
               aria-selected={isActive}
-              aria-label={`Ir al slide ${idx + 1} de ${total}: ${slide.title}`}
+              aria-label={`Ir al slide ${idx + 1} de ${total}: ${slide.title} (${slide.subtitle})`}
               onClick={() => goTo(idx)}
-              className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
-                isActive
-                  ? 'w-6 bg-[#FF6A13] shadow-[0_0_12px_rgba(255,106,19,0.9)]'
-                  : 'w-2 bg-white/25 hover:bg-white/50'
+              className={`relative h-2 rounded-full overflow-hidden transition-all duration-300 cursor-pointer ${
+                isActive ? 'w-11 bg-white/15' : 'w-2.5 bg-white/25 hover:bg-white/45'
               }`}
-            />
+            >
+              {isActive && (
+                <span
+                  className="block h-full rounded-full transition-[width] duration-75 ease-linear"
+                  style={{
+                    width: reducedMotion ? '100%' : `${activeProgressPct}%`,
+                    background: 'linear-gradient(90deg, #EF4444 0%, #F97316 100%)',
+                    boxShadow: '0 0 10px rgba(249,115,22,0.8)',
+                  }}
+                />
+              )}
+            </button>
           );
         })}
       </div>
 
       {/* Anuncio accesible para lectores de pantalla */}
       <div aria-live="polite" className="sr-only">
-        Slide {current + 1} de {total}: {activeSlide.title}
+        Slide {current + 1} de {total}: {activeSlide.title} — {activeSlide.subtitle}
       </div>
     </div>
   );
 };
+
+export const HeroPhoneCarousel = Carousel;

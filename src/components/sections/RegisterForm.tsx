@@ -1,4 +1,5 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   AlertCircle,
@@ -24,6 +25,13 @@ import { WhatsAppIcon } from '../ui/WhatsAppIcon';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 
 export type UserRole = 'Worker' | 'Hotel';
+
+function parseRoleFromSearchParams(params: URLSearchParams): UserRole | null {
+  const raw = (params.get('role') ?? params.get('tipo') ?? '').trim().toLowerCase();
+  if (raw === 'hotel' || raw === 'hoteles') return 'Hotel';
+  if (raw === 'worker' || raw === 'workers') return 'Worker';
+  return null;
+}
 
 interface RegisterFormData {
   email: string;
@@ -187,6 +195,12 @@ const Step1Form: React.FC<Step1FormProps> = ({
   const [errors, setErrors] = useState<Partial<Record<keyof RegisterFormData, string>>>(
     initialErrors || {}
   );
+
+  useEffect(() => {
+    setFormData((prev) =>
+      prev.role === initialData.role ? prev : { ...prev, role: initialData.role },
+    );
+  }, [initialData.role]);
 
   const handleFieldChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -554,15 +568,22 @@ const Step1Form: React.FC<Step1FormProps> = ({
 
 export const RegisterForm: React.FC = () => {
   const reducedMotion = useReducedMotion();
+  const [searchParams] = useSearchParams();
   const { terms, loading: termsLoading, error: termsError, reload: reloadTerms } = useTerms();
+  const queryRole = parseRoleFromSearchParams(searchParams);
 
   // Estados del Paso 1
   const [formData, setFormData] = useState<RegisterFormData>({
     email: '',
     username: '',
-    role: 'Worker',
+    role: queryRole ?? 'Worker',
     consent: false,
   });
+
+  useEffect(() => {
+    if (!queryRole) return;
+    setFormData((prev) => (prev.role === queryRole ? prev : { ...prev, role: queryRole }));
+  }, [queryRole]);
   const [registeredUsername, setRegisteredUsername] = useState('');
   const [registeredRole, setRegisteredRole] = useState<UserRole>('Worker');
   const [errors, setErrors] = useState<Partial<Record<keyof RegisterFormData, string>>>({});

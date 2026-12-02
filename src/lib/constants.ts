@@ -117,6 +117,7 @@ export interface CarouselSlideData {
   id: string;
   src: string;
   alt: string;
+  emoji: string;
   title: string;
   subtitle: string;
   description: string;
@@ -124,54 +125,40 @@ export interface CarouselSlideData {
 
 export const CAROUSEL_SLIDES: CarouselSlideData[] = [
   {
-    id: 'hc1',
-    src: '/images/carousel/HC1.webp',
-    alt: 'Verificación de identidad y perfiles autenticados en la plataforma',
-    title: 'Verificación de Identidad',
-    subtitle: 'Autenticación digital',
-    description: 'Protocolo de validación de identidad digital para garantizar interacciones seguras y confiables.',
+    id: 'identidad-verificada',
+    src: '/images/carousel/hero-slide-1.jpg',
+    alt: 'Identidad Verificada con KYC y prueba de vida en Hot Company',
+    emoji: '🛡️',
+    title: 'Identidad Verificada',
+    subtitle: 'KYC + Prueba de vida',
+    description: 'KYC + Prueba de vida para una comunidad privada y segura.',
   },
   {
-    id: 'hc2',
-    src: '/images/carousel/HC2.webp',
-    alt: 'Agenda organizada y gestión de disponibilidad en la app móvil',
-    title: 'Agenda Organizada',
-    subtitle: 'Gestión centralizada',
-    description: 'Administra disponibilidad, solicitudes y tarifas en tiempo real desde una interfaz ágil y moderna.',
+    id: 'hotel-aliado',
+    src: '/images/carousel/hero-slide-2.jpg',
+    alt: 'Hotel Aliado con reserva por franjas horarias en Hot Company',
+    emoji: '🏨',
+    title: 'Hotel Aliado',
+    subtitle: 'Reserva por franjas horarias',
+    description: 'Reserva por franjas horarias en establecimientos verificados.',
   },
   {
-    id: 'hc3',
-    src: '/images/carousel/HC3.webp',
-    alt: 'Mapa interactivo con hoteles aliados y hospedajes certificados',
-    title: 'Hoteles Aliados',
-    subtitle: 'Red de hospedajes',
-    description: 'Establecimientos certificados integrados en el mapa de la app para coordinar encuentros con discreción.',
+    id: 'pago-digital',
+    src: '/images/carousel/hero-slide-3.jpg',
+    alt: 'Pago Digital sin efectivo y directo a Nequi en Hot Company',
+    emoji: '💸',
+    title: 'Pago Digital',
+    subtitle: 'Cero efectivo · Directo a Nequi',
+    description: 'Cero efectivo · Directo a Nequi sin intermediarios.',
   },
   {
-    id: 'hc4',
-    src: '/images/carousel/HC4.webp',
-    alt: 'Entorno privado con filtros de seguridad y confidencialidad activa',
-    title: 'Entorno Seguro',
-    subtitle: 'Privacidad y control',
-    // TODO: aprobación del equipo
-    description: 'Filtros de seguridad activos y reserva interna protegida bajo estrictos estándares de confidencialidad.',
-  },
-  {
-    id: 'hc5',
-    src: '/images/carousel/HC5.webp',
-    alt: 'Perfil independiente worker con respaldo operativo y solicitudes filtradas',
-    title: 'Perfil Independiente',
-    // TODO: aprobación del equipo
-    subtitle: 'Workers verificados',
-    description: 'Gestión con total respaldo: acceso a solicitudes exclusivas de usuarios autenticados y acuerdo directo.',
-  },
-  {
-    id: 'hc6',
-    src: '/images/carousel/HC6.webp',
-    alt: 'Panel hotelero para optimización de habitaciones y reservas automatizadas',
-    title: 'Panel Hotelero',
-    subtitle: 'Optimización de ocupación',
-    description: 'Canal automatizado para maximizar habitaciones disponibles y captar reservas con exclusividad de zona.',
+    id: 'control-total',
+    src: '/images/carousel/hero-slide-4.jpg',
+    alt: 'Control Total para definir tu precio y horario en Hot Company',
+    emoji: '🎛️',
+    title: 'Control Total',
+    subtitle: 'Tú pones tu precio y horario',
+    description: 'Tú pones tu precio y horario con autonomía total.',
   },
 ];
 
