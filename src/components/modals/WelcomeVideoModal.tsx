@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, CheckCircle2, Download, Volume2, VolumeX, X } from 'lucide-react';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
-import { pauseActiveLenis, resumeActiveLenis, scrollToSectionAnchor } from '../../lib/scroll';
+import { pauseActiveLenis, resumeActiveLenis } from '../../lib/scroll';
+import { useNavigateWithLoader } from '../../context/NavigationPreloaderContext';
 import { GlossyButton } from '../ui/GlossyButton';
 import { AppGalleryIcon, AppStoreIcon, GooglePlayIcon } from '../ui/StoreIcons';
 
@@ -75,8 +75,7 @@ function isRunningStandalone(): boolean {
 
 export const WelcomeVideoModal: React.FC<WelcomeVideoModalProps> = ({ isOpen, onClose }) => {
   const reducedMotion = useReducedMotion();
-  const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const { navigateWithLoader } = useNavigateWithLoader();
 
   const dialogRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -206,16 +205,11 @@ export const WelcomeVideoModal: React.FC<WelcomeVideoModalProps> = ({ isOpen, on
   }, []);
 
   const handleRoleNavigation = useCallback(
-    (sectionHref: '#workers' | '#hoteles') => {
+    (route: '/registro?tipo=worker' | '/registro?tipo=hotel') => {
       onClose();
-      // Esperar un tick tras cerrar para que se restaure el overflow y Lenis antes de hacer scroll suave.
-      scrollToSectionAnchor(sectionHref, {
-        pathname,
-        navigate,
-        delayMs: 80,
-      });
+      navigateWithLoader(route);
     },
-    [navigate, onClose, pathname],
+    [navigateWithLoader, onClose],
   );
 
   const handleInstallClick = useCallback(async () => {
@@ -398,7 +392,7 @@ export const WelcomeVideoModal: React.FC<WelcomeVideoModalProps> = ({ isOpen, on
                 theme="worker"
                 size="md"
                 fullWidth
-                onClick={() => handleRoleNavigation('#workers')}
+                onClick={() => handleRoleNavigation('/registro?tipo=worker')}
                 icon={
                   <ArrowRight
                     className="w-4 h-4 text-white transition-transform duration-200 group-hover:translate-x-0.5"
@@ -412,7 +406,7 @@ export const WelcomeVideoModal: React.FC<WelcomeVideoModalProps> = ({ isOpen, on
                 theme="hotel"
                 size="md"
                 fullWidth
-                onClick={() => handleRoleNavigation('#hoteles')}
+                onClick={() => handleRoleNavigation('/registro?tipo=hotel')}
                 icon={
                   <ArrowRight
                     className="w-4 h-4 text-[#93C5FD] transition-transform duration-200 group-hover:translate-x-0.5"

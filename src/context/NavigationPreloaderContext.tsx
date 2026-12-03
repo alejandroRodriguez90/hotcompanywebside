@@ -77,8 +77,14 @@ export const NavigationPreloaderProvider: React.FC<{ children: React.ReactNode }
       cancelTransition();
     };
 
+    // Respaldo de seguridad: evita que el preloader quede bloqueando la vista si onExitComplete no dispara.
+    const safetyTimer = window.setTimeout(() => {
+      cancelTransition();
+    }, 2500);
+
     window.addEventListener('popstate', handlePopState);
     return () => {
+      window.clearTimeout(safetyTimer);
       window.removeEventListener('popstate', handlePopState);
     };
   }, [activeTransition, cancelTransition]);

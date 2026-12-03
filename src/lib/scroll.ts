@@ -1,4 +1,5 @@
 import type Lenis from 'lenis';
+import { NAV_OFFSET_PX } from './constants';
 
 let activeLenis: Lenis | null = null;
 
@@ -24,6 +25,35 @@ interface ScrollOptions {
   duration?: number;
 }
 
+/** Decodifica un fragmento de URL (`#worker%26hotel` -> `worker&hotel`) sin lanzar errores. */
+export function decodeFragment(fragment: string): string {
+  const raw = fragment.startsWith('#') ? fragment.slice(1) : fragment;
+  if (!raw) return '';
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+}
+
+/**
+ * Resuelve un ancla de forma segura (soporta IDs con `&` como `#worker&hotel`
+ * sin lanzar `SyntaxError` en `document.querySelector`).
+ */
+export function resolveAnchor(target: string): HTMLElement | null {
+  const id = decodeFragment(target);
+  if (!id) return null;
+
+  const byId = document.getElementById(id);
+  if (byId) return byId;
+
+  if (typeof CSS !== 'undefined' && typeof CSS.escape === 'function') {
+    return document.querySelector<HTMLElement>(`#${CSS.escape(id)}`);
+  }
+
+  return null;
+}
+
 /**
  * Scroll hacia un ancla usando Lenis cuando está disponible (suave por
  * defecto). Sin Lenis —por prefers-reduced-motion— se usa `behavior: 'instant'`
@@ -36,8 +66,7 @@ export function scrollToAnchoredElement(
   target: string | HTMLElement,
   { immediate = false, offset = 0, duration }: ScrollOptions = {},
 ): boolean {
-  const element =
-    typeof target === 'string' ? document.querySelector<HTMLElement>(target) : target;
+  const element = typeof target === 'string' ? resolveAnchor(target) : target;
   if (!element) return false;
 
   if (activeLenis) {
@@ -80,7 +109,7 @@ export function scrollToSectionAnchor(
   {
     pathname,
     navigate,
-    offset = -84,
+    offset = -NAV_OFFSET_PX,
     delayMs = 0,
   }: {
     pathname: string;
@@ -89,19 +118,26 @@ export function scrollToSectionAnchor(
     delayMs?: number;
   },
 ): void {
+  const normalizedHref = href.startsWith('#') ? `#${decodeFragment(href)}` : href;
+
   if (pathname !== '/') {
-    navigate('/', { state: { scrollTo: href } });
+    const goHome = () => navigate('/', { state: { scrollTo: normalizedHref } });
+    if (delayMs > 0) {
+      window.setTimeout(goHome, delayMs);
+    } else {
+      goHome();
+    }
     return;
   }
 
   const runScroll = () => {
     // #inicio siempre debe quedar exactamente en y = 0 (sin offset negativo).
-    if (href === '#inicio') {
+    if (normalizedHref === '#inicio') {
       scrollToTop();
     } else {
-      scrollToAnchoredElement(href, { offset });
+      scrollToAnchoredElement(normalizedHref, { offset });
     }
-    window.history.replaceState(null, '', href);
+    window.history.replaceState(null, '', normalizedHref);
   };
 
   if (delayMs > 0) {

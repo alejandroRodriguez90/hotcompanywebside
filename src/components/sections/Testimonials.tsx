@@ -32,6 +32,7 @@ export const Testimonials: React.FC = () => {
   return (
     <section
       id="testimonios"
+      data-nav-theme="light"
       className="relative pt-28 pb-28 sm:pt-36 sm:pb-36 overflow-hidden bg-[#FFFFFF]"
     >
       {/* Transición superior: #0A0A0B (HowItWorks) -> #FFFFFF — 10 stops para suavizar banding */}

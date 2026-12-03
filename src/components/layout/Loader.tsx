@@ -212,7 +212,7 @@ export const Loader: React.FC<LoaderProps> = ({
               }}
             >
               <img
-                src="/brand/logo.jpeg"
+                src="/brand/logo.webp"
                 alt=""
                 aria-hidden="true"
                 className="w-full h-full object-contain"

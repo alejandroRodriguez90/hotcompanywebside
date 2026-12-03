@@ -1,8 +1,7 @@
 import React, { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Hero } from '../components/sections/Hero';
-import { WorkersSection } from '../components/sections/WorkersSection';
-import { HotelsSection } from '../components/sections/HotelsSection';
+import { WorkerHotelSection } from '../components/sections/WorkerHotelSection';
 import { Services } from '../components/sections/Services';
 import { HowItWorks } from '../components/sections/HowItWorks';
 import { Testimonials } from '../components/sections/Testimonials';
@@ -71,8 +70,7 @@ export const Home: React.FC = () => {
     <main id="main-content" className="relative z-10">
       <Hero />
       <Marquee />
-      <WorkersSection />
-      <HotelsSection />
+      <WorkerHotelSection />
       <Services />
       <HowItWorks />
       <Testimonials />

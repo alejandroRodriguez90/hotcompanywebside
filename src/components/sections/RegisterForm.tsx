@@ -154,7 +154,7 @@ const BrandDice: React.FC<{ reducedMotion: boolean }> = ({ reducedMotion }) => (
     }}
   >
     <img
-      src="/brand/logo.jpeg"
+      src="/brand/logo.webp"
       alt=""
       aria-hidden="true"
       className="w-full h-full object-contain"
@@ -956,7 +956,7 @@ export const RegisterForm: React.FC = () => {
             }}
           >
             <img
-              src="/brand/logo.jpeg"
+              src="/brand/logo.webp"
               alt="HOT COMPANY dado"
               className="w-full h-full object-contain"
               style={{ mixBlendMode: 'screen', transform: 'scale(1.1)' }}

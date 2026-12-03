@@ -28,7 +28,7 @@ export const Footer: React.FC = () => {
                 style={{ boxShadow: '0 0 16px rgba(225,6,0,0.35)' }}
               >
                 <img
-                  src="/brand/logo.jpeg"
+                  src="/brand/logo.webp"
                   alt="HOT COMPANY logo"
                   className="w-full h-full object-contain"
                   style={{ mixBlendMode: 'screen', transform: 'scale(1.08)' }}

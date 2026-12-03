@@ -81,7 +81,7 @@ export const StickyConversionBar: React.FC<StickyConversionBarProps> = ({
   const currentMessage = STICKY_MESSAGES[messageIndex];
 
   return (
-    <div className="fixed z-[60] bottom-3 inset-x-3 sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-full sm:max-w-[380px] pointer-events-none">
+    <div className="fixed z-[60] bottom-[calc(5.75rem+env(safe-area-inset-bottom,0px))] inset-x-3 sm:inset-x-auto sm:bottom-[calc(6.5rem+env(safe-area-inset-bottom,0px))] sm:right-6 sm:w-full sm:max-w-[380px] pointer-events-none">
       <AnimatePresence mode="wait">
         {shouldShow && (
           <motion.div
@@ -177,7 +177,7 @@ export const StickyConversionBar: React.FC<StickyConversionBarProps> = ({
                 >
                   <div className="w-full h-full rounded-full overflow-hidden flex items-center justify-center">
                     <img
-                      src="/brand/logo.jpeg"
+                      src="/brand/logo.webp"
                       alt=""
                       className="w-full h-full object-contain"
                       style={{ mixBlendMode: 'screen', transform: 'scale(1.08)' }}

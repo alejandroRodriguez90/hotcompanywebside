@@ -1,5 +1,4 @@
 import React, { useRef } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import { HERO_CONTENT } from '../../lib/constants';
@@ -7,13 +6,12 @@ import { Carousel } from './Carousel';
 import { GlossyButton } from '../ui/GlossyButton';
 import { HeroVideo } from './HeroVideo';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
-import { scrollToSectionAnchor } from '../../lib/scroll';
+import { useNavigateWithLoader } from '../../context/NavigationPreloaderContext';
 
 export const Hero: React.FC = () => {
   const reducedMotion = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
-  const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const { navigateWithLoader } = useNavigateWithLoader();
 
   return (
     <section
@@ -71,8 +69,7 @@ export const Hero: React.FC = () => {
                 as="a"
                 href={HERO_CONTENT.ctaWorkerHref}
                 onClick={(e) => {
-                  e.preventDefault();
-                  scrollToSectionAnchor(HERO_CONTENT.ctaWorkerHref, { pathname, navigate });
+                  navigateWithLoader(HERO_CONTENT.ctaWorkerHref, { event: e });
                 }}
                 theme="worker"
                 size="lg"
@@ -90,8 +87,7 @@ export const Hero: React.FC = () => {
                 as="a"
                 href={HERO_CONTENT.ctaHotelHref}
                 onClick={(e) => {
-                  e.preventDefault();
-                  scrollToSectionAnchor(HERO_CONTENT.ctaHotelHref, { pathname, navigate });
+                  navigateWithLoader(HERO_CONTENT.ctaHotelHref, { event: e });
                 }}
                 theme="hotel"
                 size="lg"

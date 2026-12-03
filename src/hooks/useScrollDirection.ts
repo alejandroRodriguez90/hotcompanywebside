@@ -10,6 +10,8 @@ export function useScrollDirection(threshold: number = 10) {
     let lastScrollY = window.pageYOffset;
     let ticking = false;
 
+    setIsAtTop(lastScrollY < 40);
+
     const updateScrollDir = () => {
       const scrollY = window.pageYOffset;
 

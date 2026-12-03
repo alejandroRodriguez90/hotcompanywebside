@@ -31,71 +31,85 @@
 }
 
 /* ── GLASS SYSTEM (iOS / Liquid Glass) ───────────────────── */
+@layer components {
 
-/**
- * .glass — Base glass panel
- * Uso: tarjetas, chips, badges, steps
- */
-.glass {
-  background: rgba(255, 255, 255, 0.065);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.20) inset,
-    0 -1px 0 rgba(0, 0, 0, 0.40) inset,
-    0 20px 50px -20px rgba(0, 0, 0, 0.75);
-  position: relative;
-  overflow: hidden;
-}
+  /**
+   * .glass — Base glass panel
+   * Uso: tarjetas, chips, badges, steps
+   */
+  .glass {
+    background: rgba(255, 255, 255, 0.065);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.20) inset,
+      0 -1px 0 rgba(0, 0, 0, 0.40) inset,
+      0 20px 50px -20px rgba(0, 0, 0, 0.75);
+    position: relative;
+    overflow: hidden;
+  }
 
-/**
- * .glass-strong — Stronger glass (navbar, modals, mobile menu)
- */
-.glass-strong {
-  background: rgba(20, 16, 18, 0.65);
-  backdrop-filter: blur(32px) saturate(200%);
-  -webkit-backdrop-filter: blur(32px) saturate(200%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.16) inset,
-    0 -1px 0 rgba(0, 0, 0, 0.5) inset,
-    0 24px 60px -24px rgba(0, 0, 0, 0.85);
-  position: relative;
-  overflow: hidden;
-}
+  /**
+   * .glass-strong — Stronger glass (navbar, modals, mobile menu)
+   */
+  .glass-strong {
+    background: rgba(20, 16, 18, 0.65);
+    backdrop-filter: blur(32px) saturate(200%);
+    -webkit-backdrop-filter: blur(32px) saturate(200%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.16) inset,
+      0 -1px 0 rgba(0, 0, 0, 0.5) inset,
+      0 24px 60px -24px rgba(0, 0, 0, 0.85);
+    position: relative;
+    overflow: hidden;
+  }
 
-/**
- * .glass-tint-warm — Warm (red/orange) tinted glass for highlighted cards
- */
-.glass-tint-warm {
-  background: rgba(255, 106, 19, 0.085);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(255, 106, 19, 0.24);
-  box-shadow:
-    0 1px 0 rgba(255, 176, 32, 0.28) inset,
-    0 -1px 0 rgba(0, 0, 0, 0.4) inset,
-    0 20px 50px -20px rgba(225, 6, 0, 0.3);
-  position: relative;
-  overflow: hidden;
-}
+  /**
+   * .glass-tint-warm — Warm (red/orange) tinted glass for highlighted cards
+   */
+  .glass-tint-warm {
+    background: rgba(255, 106, 19, 0.085);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid rgba(255, 106, 19, 0.24);
+    box-shadow:
+      0 1px 0 rgba(255, 176, 32, 0.28) inset,
+      0 -1px 0 rgba(0, 0, 0, 0.4) inset,
+      0 20px 50px -20px rgba(225, 6, 0, 0.3);
+    position: relative;
+    overflow: hidden;
+  }
 
-/**
- * .nav-glass-island — Cápsula flotante tipo isla dinámica iOS para los enlaces del navbar
- */
-.nav-glass-island {
-  background: rgba(18, 14, 16, 0.34);
-  backdrop-filter: blur(24px) saturate(190%);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
-  border-radius: 9999px;
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.22) inset,
-    0 -1px 0 rgba(0, 0, 0, 0.38) inset,
-    0 10px 30px -10px rgba(0, 0, 0, 0.65),
-    0 0 22px -12px rgba(255, 106, 19, 0.18);
-  position: relative;
-  overflow: hidden;
+  /**
+   * .nav-glass-island — Cápsula flotante tipo isla dinámica iOS para los enlaces del navbar
+   */
+  .nav-glass-island {
+    background: rgba(18, 14, 16, 0.34);
+    backdrop-filter: blur(24px) saturate(190%);
+    -webkit-backdrop-filter: blur(24px) saturate(190%);
+    border-radius: 9999px;
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.22) inset,
+      0 -1px 0 rgba(0, 0, 0, 0.38) inset,
+      0 10px 30px -10px rgba(0, 0, 0, 0.65),
+      0 0 22px -12px rgba(255, 106, 19, 0.18);
+    position: relative;
+    overflow: hidden;
+    transition: background-color 0.28s ease, box-shadow 0.28s ease, backdrop-filter 0.28s ease;
+  }
+
+  .nav-glass-island--light {
+    background: rgba(246, 246, 248, 0.44);
+    backdrop-filter: blur(26px) saturate(200%) brightness(1.03);
+    -webkit-backdrop-filter: blur(26px) saturate(200%) brightness(1.03);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.9) inset,
+      0 -1px 0 rgba(11, 11, 14, 0.08) inset,
+      0 12px 32px -10px rgba(11, 11, 14, 0.18),
+      0 2px 10px -2px rgba(11, 11, 14, 0.08);
+  }
 }
 
 .nav-glass-island::before {
@@ -103,18 +117,25 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.38) 0%,
-    rgba(255, 255, 255, 0.12) 32%,
-    rgba(255, 255, 255, 0.06) 65%,
-    rgba(255, 255, 255, 0.16) 100%
-  );
+  background: linear-gradient(145deg,
+      rgba(255, 255, 255, 0.38) 0%,
+      rgba(255, 255, 255, 0.12) 32%,
+      rgba(255, 255, 255, 0.06) 65%,
+      rgba(255, 255, 255, 0.16) 100%);
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask-composite: exclude;
   -webkit-mask-composite: destination-out;
   padding: 1px;
   pointer-events: none;
+  transition: background 0.28s ease;
+}
+
+.nav-glass-island--light::before {
+  background: linear-gradient(145deg,
+      rgba(255, 255, 255, 0.92) 0%,
+      rgba(11, 11, 14, 0.14) 36%,
+      rgba(11, 11, 14, 0.08) 68%,
+      rgba(11, 11, 14, 0.18) 100%);
 }
 
 .nav-glass-island::after {
@@ -122,13 +143,19 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.16) 0%,
-    rgba(255, 255, 255, 0.03) 38%,
-    transparent 58%
-  );
+  background: linear-gradient(180deg,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0.03) 38%,
+      transparent 58%);
   pointer-events: none;
+  transition: background 0.28s ease;
+}
+
+.nav-glass-island--light::after {
+  background: linear-gradient(180deg,
+      rgba(255, 255, 255, 0.52) 0%,
+      rgba(255, 255, 255, 0.12) 38%,
+      transparent 62%);
 }
 
 /**

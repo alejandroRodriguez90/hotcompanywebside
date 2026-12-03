@@ -5,6 +5,20 @@
  * Los elementos marcados con "TODO" requieren validación o aprobación del cliente.
  */
 
+import Worker1Img from '../assets/orbit/Worker1.webp';
+import Worker2Img from '../assets/orbit/Worker2.webp';
+import Worker3Img from '../assets/orbit/Worker3.webp';
+import Worker4Img from '../assets/orbit/Worker4.webp';
+import Worker5Img from '../assets/orbit/Worker5.webp';
+import Hotel1Img from '../assets/orbit/Hotel1.webp';
+import Hotel2Img from '../assets/orbit/Hotel2.webp';
+import Hotel3Img from '../assets/orbit/Hotel3.webp';
+import Hotel4Img from '../assets/orbit/Hotel4.webp';
+import Hotel5Img from '../assets/orbit/Hotel5.webp';
+
+export const WORKER_HOTEL_ID = 'worker&hotel';
+export const NAV_OFFSET_PX = 84;
+
 export interface NavLink {
   label: string;
   href: string;
@@ -70,8 +84,7 @@ export const COMPANY_INFO = {
 
 export const NAV_LINKS: NavLink[] = [
   { label: 'Inicio', href: '#inicio' },
-  { label: 'Workers', href: '#workers' },
-  { label: 'Hoteles', href: '#hoteles' },
+  { label: 'Workers & Hoteles', href: `#${WORKER_HOTEL_ID}` },
   { label: 'Servicios', href: '#servicios' },
   { label: 'Cómo funciona', href: '#como-funciona' },
   { label: 'Contacto', href: '#contacto' },
@@ -86,10 +99,10 @@ export const HERO_CONTENT = {
   subtitle:
     'Una plataforma privada que integra acompañamiento profesional y hoteles aliados verificados en un entorno seguro, discreto y organizado.',
   ctaWorker: 'Soy Worker',
-  ctaWorkerHref: '#workers',
+  ctaWorkerHref: '/registro?tipo=worker',
   ctaWorkerUrl: `https://wa.me/573126611763?text=${WHATSAPP_WORKER_MSG}`,
   ctaHotel: 'Soy Hotel',
-  ctaHotelHref: '#hoteles',
+  ctaHotelHref: '/registro?tipo=hotel',
   ctaHotelUrl: `https://wa.me/573126611763?text=${WHATSAPP_HOTEL_MSG}`,
   // TODO: aprobación del equipo
   badge: 'Perfiles verificados · Hoteles aliados · Entorno seguro',
@@ -113,13 +126,6 @@ export const HERO_VIDEOS: HeroVideoOption[] = [
     poster: '/videos/hero-hc1-poster.webp',
     tint: 'none',
   },
-  {
-    id: 'hero-plexus',
-    name: 'Plexus Digital',
-    mp4: '/videos/hero-plexus.mp4',
-    poster: '/videos/hero-poster.webp',
-    tint: 'brand',
-  },
 ];
 
 export interface CarouselSlideData {
@@ -135,7 +141,7 @@ export interface CarouselSlideData {
 export const CAROUSEL_SLIDES: CarouselSlideData[] = [
   {
     id: 'identidad-verificada',
-    src: '/images/carousel/hero-slide-1.jpg',
+    src: '/images/carousel/hero-slide-1.webp',
     alt: 'Identidad Verificada con KYC y prueba de vida en Hot Company',
     emoji: '🛡️',
     title: 'Identidad Verificada',
@@ -144,7 +150,7 @@ export const CAROUSEL_SLIDES: CarouselSlideData[] = [
   },
   {
     id: 'hotel-aliado',
-    src: '/images/carousel/hero-slide-2.jpg',
+    src: '/images/carousel/hero-slide-2.webp',
     alt: 'Hotel Aliado con reserva por franjas horarias en Hot Company',
     emoji: '🏨',
     title: 'Hotel Aliado',
@@ -153,7 +159,7 @@ export const CAROUSEL_SLIDES: CarouselSlideData[] = [
   },
   {
     id: 'pago-digital',
-    src: '/images/carousel/hero-slide-3.jpg',
+    src: '/images/carousel/hero-slide-3.webp',
     alt: 'Pago Digital sin efectivo y directo a Nequi en Hot Company',
     emoji: '💸',
     title: 'Pago Digital',
@@ -162,7 +168,7 @@ export const CAROUSEL_SLIDES: CarouselSlideData[] = [
   },
   {
     id: 'control-total',
-    src: '/images/carousel/hero-slide-4.jpg',
+    src: '/images/carousel/hero-slide-4.webp',
     alt: 'Control Total para definir tu precio y horario en Hot Company',
     emoji: '🎛️',
     title: 'Control Total',
@@ -343,12 +349,6 @@ export interface RoleSectionPoint {
   icon: 'ShieldCheck' | 'Building2' | 'Wallet' | 'SlidersHorizontal' | 'Clock' | 'UserCheck' | 'CreditCard' | 'Scale';
 }
 
-export interface RoleSectionGalleryImage {
-  src: string;
-  alt: string;
-  caption: string;
-}
-
 export interface RoleSectionContent {
   id: 'workers' | 'hoteles';
   badge: string;
@@ -359,7 +359,6 @@ export interface RoleSectionContent {
   ctaHref: string;
   notice?: string;
   points: RoleSectionPoint[];
-  images: [RoleSectionGalleryImage, RoleSectionGalleryImage];
 }
 
 export const WORKERS_SECTION_CONTENT: RoleSectionContent = {
@@ -395,18 +394,6 @@ export const WORKERS_SECTION_CONTENT: RoleSectionContent = {
       description: 'Tú defines tus tarifas, disponibilidad, horarios y con quién deseas conectar.',
     },
   ],
-  images: [
-    {
-      src: '/images/sections/worker-1.jpg',
-      alt: 'Prestadora independiente gestionando su agenda desde su teléfono en entorno nocturno privado',
-      caption: 'Autonomía y agenda privada',
-    },
-    {
-      src: '/images/sections/worker-2.jpg',
-      alt: 'Acompañante verificada revisando solicitudes filtradas en Hot Company',
-      caption: 'Clientes verificados KYC',
-    },
-  ],
 };
 
 export const HOTELS_SECTION_CONTENT: RoleSectionContent = {
@@ -440,24 +427,92 @@ export const HOTELS_SECTION_CONTENT: RoleSectionContent = {
       description: 'Operación alineada con protocolos normativos, registro obligatorio y estándares de prevención.',
     },
   ],
-  images: [
-    {
-      src: '/images/sections/hotel-1.jpg',
-      alt: 'Suite de hotel aliado con iluminación cálida lista para reserva por franjas horarias',
-      caption: 'Franjas de alta rotación',
-    },
-    {
-      src: '/images/sections/hotel-2.jpg',
-      alt: 'Anfitriona o gestora hotelera administrando reservas digitales desde la suite',
-      caption: 'Gestión B2B en tiempo real',
-    },
-  ],
 };
+
+export interface OrbitImage {
+  id: string;
+  role: 'worker' | 'hotel';
+  src: string;
+  alt: string;
+  label: string;
+}
+
+export const ORBIT_IMAGES: OrbitImage[] = [
+  {
+    id: 'Worker1',
+    role: 'worker',
+    src: Worker1Img,
+    alt: 'Prestadora independiente en entorno privado junto a ventana iluminada',
+    label: 'Autonomía y agenda privada',
+  },
+  {
+    id: 'Hotel1',
+    role: 'hotel',
+    src: Hotel1Img,
+    alt: 'Corredor de hotel aliado de lujo con iluminación cálida y discreta',
+    label: 'Encuentros en hoteles aliados',
+  },
+  {
+    id: 'Worker2',
+    role: 'worker',
+    src: Worker2Img,
+    alt: 'Perfil verificado con estética elegante y reserva de identidad',
+    label: 'Discreción e identidad cuidada',
+  },
+  {
+    id: 'Hotel2',
+    role: 'hotel',
+    src: Hotel2Img,
+    alt: 'Suite panorámica de hotel aliado disponible para reserva por franjas',
+    label: 'Habitaciones por franjas',
+  },
+  {
+    id: 'Worker3',
+    role: 'worker',
+    src: Worker3Img,
+    alt: 'Encuentro profesional coordinado en entorno exclusivo',
+    label: 'Conexiones verificadas KYC',
+  },
+  {
+    id: 'Hotel3',
+    role: 'hotel',
+    src: Hotel3Img,
+    alt: 'Habitación boutique con iluminación ambiental y jacuzzi en hotel aliado',
+    label: 'Espacios certificados',
+  },
+  {
+    id: 'Worker4',
+    role: 'worker',
+    src: Worker4Img,
+    alt: 'Prestadora gestionando su agenda privada desde suite con vista nocturna',
+    label: 'Tú defines tus tarifas',
+  },
+  {
+    id: 'Hotel4',
+    role: 'hotel',
+    src: Hotel4Img,
+    alt: 'Suite moderna con diseño minimalista y gestión digital de reservas',
+    label: 'Reservas digitales al instante',
+  },
+  {
+    id: 'Worker5',
+    role: 'worker',
+    src: Worker5Img,
+    alt: 'Experiencia privada bajo estándares de seguridad y confidencialidad',
+    label: 'Respaldo y entorno filtrado',
+  },
+  {
+    id: 'Hotel5',
+    role: 'hotel',
+    src: Hotel5Img,
+    alt: 'Habitación confortable preparada para alta rotación diaria en hotel aliado',
+    label: 'Alta rotación sin efectivo',
+  },
+];
 
 export const FOOTER_LINKS = {
   plataforma: [
-    { label: 'Para Workers', href: '#workers' },
-    { label: 'Para Hoteles', href: '#hoteles' },
+    { label: 'Workers & Hoteles', href: `#${WORKER_HOTEL_ID}` },
     { label: 'Servicios', href: '#servicios' },
     { label: 'Cómo funciona', href: '#como-funciona' },
     { label: 'Contacto', href: '#contacto' },

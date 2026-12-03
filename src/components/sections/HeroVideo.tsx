@@ -56,6 +56,10 @@ export const HeroVideo: React.FC<HeroVideoProps> = ({ containerRef }) => {
     const videoEl = videoRef.current;
     if (!videoEl || reducedMotion || isDataSaver) return;
 
+    if (videoEl.readyState >= 2) {
+      setPosterVisible(false);
+    }
+
     const target = containerRef?.current || wrapperRef.current;
     if (!target) return;
 
@@ -101,7 +105,7 @@ export const HeroVideo: React.FC<HeroVideoProps> = ({ containerRef }) => {
       >
         {shouldDisableVideo ? (
           <img
-            src={selectedVideo.poster || '/videos/hero-poster.webp'}
+            src={selectedVideo.poster || '/videos/hero-hc1-poster.webp'}
             alt=""
             className={isTintNone ? 'w-full h-full object-cover opacity-75 sm:opacity-90' : 'w-full h-full object-cover opacity-35 sm:opacity-55'}
             style={
@@ -119,8 +123,10 @@ export const HeroVideo: React.FC<HeroVideoProps> = ({ containerRef }) => {
             loop
             playsInline
             preload="metadata"
-            poster={selectedVideo.poster || '/videos/hero-poster.webp'}
+            poster={selectedVideo.poster || '/videos/hero-hc1-poster.webp'}
             onLoadedData={() => setPosterVisible(false)}
+            onCanPlay={() => setPosterVisible(false)}
+            onPlaying={() => setPosterVisible(false)}
             className={isTintNone ? 'w-full h-full object-cover opacity-75 sm:opacity-90' : 'w-full h-full object-cover opacity-35 sm:opacity-55'}
             style={
               isMobile
@@ -140,7 +146,7 @@ export const HeroVideo: React.FC<HeroVideoProps> = ({ containerRef }) => {
             Visible solo mientras el video está cargando (modo normal, no data-saver). */}
         {!shouldDisableVideo && posterVisible && (
           <img
-            src={selectedVideo.poster || '/videos/hero-poster.webp'}
+            src={selectedVideo.poster || '/videos/hero-hc1-poster.webp'}
             alt=""
             aria-hidden="true"
             fetchPriority="high"
