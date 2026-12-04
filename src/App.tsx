@@ -24,7 +24,13 @@ let hasShownIncentive = false;
 // Garantiza que la modal obligatoria de bienvenida se muestre una sola vez por carga de página (se resetea en F5).
 let hasDismissedWelcome = false;
 
-function AppShell({ loaderComplete }: { loaderComplete: boolean }) {
+function AppShell({
+  loaderComplete,
+  loaderRevealing,
+}: {
+  loaderComplete: boolean;
+  loaderRevealing: boolean;
+}) {
   const { pathname } = useLocation();
   const isRegisterRoute = pathname === '/registro';
   const [showIncentiveModal, setShowIncentiveModal] = useState(false);
@@ -33,9 +39,9 @@ function AppShell({ loaderComplete }: { loaderComplete: boolean }) {
   const [introUnlocked, setIntroUnlocked] = useState(isRegisterRoute);
 
   useEffect(() => {
-    if (!loaderComplete || isRegisterRoute || hasDismissedWelcome) return;
+    if ((!loaderRevealing && !loaderComplete) || isRegisterRoute || hasDismissedWelcome) return;
     setShowWelcomeModal(true);
-  }, [loaderComplete, isRegisterRoute, showWelcomeModal]);
+  }, [loaderRevealing, loaderComplete, isRegisterRoute, showWelcomeModal]);
 
   useEffect(() => {
     if (isRegisterRoute) setIntroUnlocked(true);
@@ -179,6 +185,7 @@ function AppShell({ loaderComplete }: { loaderComplete: boolean }) {
 export function App() {
   const reducedMotion = useReducedMotion();
   const [loaderComplete, setLoaderComplete] = useState(false);
+  const [loaderRevealing, setLoaderRevealing] = useState(false);
 
   // Inicializar Lenis para scroll suave global sincronizado (solo desktop no táctil)
   useEffect(() => {
@@ -234,14 +241,19 @@ export function App() {
     };
   }, [resetInitialScroll]);
 
+  const handleLoaderReady = useCallback(() => {
+    resetInitialScroll();
+    setLoaderRevealing(true);
+  }, [resetInitialScroll]);
+
   return (
     <BrowserRouter>
       <NavigationPreloaderProvider>
         {/* Pantalla de Carga Inicial con el Dado */}
         <Loader
-          durationMs={950}
-          holdMs={80}
-          onReadyToNavigate={resetInitialScroll}
+          durationMs={260}
+          holdMs={20}
+          onReadyToNavigate={handleLoaderReady}
           onComplete={() => setLoaderComplete(true)}
         />
 
@@ -251,7 +263,7 @@ export function App() {
         {/* Malla de Fondo Dinámica */}
         <Background />
 
-        <AppShell loaderComplete={loaderComplete} />
+        <AppShell loaderComplete={loaderComplete} loaderRevealing={loaderRevealing} />
       </NavigationPreloaderProvider>
     </BrowserRouter>
   );

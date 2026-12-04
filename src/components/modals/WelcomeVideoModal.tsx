@@ -266,11 +266,12 @@ export const WelcomeVideoModal: React.FC<WelcomeVideoModalProps> = ({ isOpen, on
 
   const dialogRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const userExplicitlyMutedRef = useRef(false);
   const titleId = useId();
 
-  const [isMuted, setIsMuted] = useState(false);
+  const [isMuted, setIsMuted] = useState(true);
+  const isMutedRef = useRef(true);
   const [showAudioControl, setShowAudioControl] = useState(false);
+  const [isVideoReady, setIsVideoReady] = useState(false);
   const [ageStatus, setAgeStatus] = useState<AgeGateStatus>('pending');
 
   // Bloqueo estricto del scroll de fondo (body, html y Lenis) mientras la modal está abierta
@@ -290,49 +291,24 @@ export const WelcomeVideoModal: React.FC<WelcomeVideoModalProps> = ({ isOpen, on
     };
   }, [isOpen]);
 
-  // Difiere el play del video un frame para permitir el paint inmediato del póster (LCP) sin competencia de red
+  // Arranca siempre silenciado (muted = true) tras el primer paint del póster para evitar bloqueos/pausas del navegador
   useEffect(() => {
     const videoEl = videoRef.current;
     if (!videoEl) return;
 
     if (isOpen && ageStatus !== 'underage') {
-      videoEl.muted = isMuted;
       const rafId = window.requestAnimationFrame(() => {
-        videoEl.play().catch(() => {
-          if (!isMuted) {
-            videoEl.muted = true;
-            videoEl.play().catch(() => {});
-          }
-        });
+        if (videoEl.readyState === 0) {
+          videoEl.load();
+        }
+        videoEl.muted = isMutedRef.current;
+        videoEl.play().catch(() => {});
       });
       return () => window.cancelAnimationFrame(rafId);
     }
 
     videoEl.pause();
     return undefined;
-  }, [isOpen, isMuted, ageStatus]);
-
-  // Si el navegador bloqueó el autoplay con sonido, reactiva el audio en la primera interacción del usuario
-  useEffect(() => {
-    if (!isOpen || ageStatus === 'underage') return;
-
-    const unlockAudioOnFirstGesture = () => {
-      const videoEl = videoRef.current;
-      if (!videoEl || userExplicitlyMutedRef.current) return;
-      if (videoEl.muted) {
-        videoEl.muted = false;
-        videoEl.play().catch(() => { });
-      }
-      setIsMuted(false);
-    };
-
-    window.addEventListener('pointerdown', unlockAudioOnFirstGesture, { once: true, capture: true });
-    window.addEventListener('keydown', unlockAudioOnFirstGesture, { once: true, capture: true });
-
-    return () => {
-      window.removeEventListener('pointerdown', unlockAudioOnFirstGesture, { capture: true });
-      window.removeEventListener('keydown', unlockAudioOnFirstGesture, { capture: true });
-    };
   }, [isOpen, ageStatus]);
 
   // Focus trap sin permitir cierre con Escape
@@ -388,11 +364,12 @@ export const WelcomeVideoModal: React.FC<WelcomeVideoModalProps> = ({ isOpen, on
   const handleToggleMute = useCallback(() => {
     setIsMuted((prev) => {
       const next = !prev;
-      userExplicitlyMutedRef.current = next;
-      if (videoRef.current) {
-        videoRef.current.muted = next;
-        if (!next) {
-          videoRef.current.play().catch(() => { });
+      isMutedRef.current = next;
+      const videoEl = videoRef.current;
+      if (videoEl) {
+        videoEl.muted = next;
+        if (!next && videoEl.paused) {
+          videoEl.play().catch(() => {});
         }
       }
       return next;
@@ -591,16 +568,29 @@ export const WelcomeVideoModal: React.FC<WelcomeVideoModalProps> = ({ isOpen, on
                       }}
                       className="relative w-full h-[min(62dvh,620px)] sm:h-[min(65dvh,680px)] rounded-[19px] overflow-hidden bg-black border border-white/15"
                     >
+                      {/* Capa <img> real de alta prioridad para LCP instantáneo */}
+                      <img
+                        src="/videos/HotCompany-poster.jpg"
+                        alt=""
+                        aria-hidden="true"
+                        fetchPriority="high"
+                        decoding="sync"
+                        className="absolute inset-0 w-full h-full object-contain pointer-events-none select-none"
+                      />
+
                       <video
                         ref={videoRef}
                         src="/videos/HotCompany.mp4"
-                        poster="/videos/HotCompany-poster.jpg"
                         autoPlay
                         muted={isMuted}
                         loop
                         playsInline
-                        preload="metadata"
-                        className="w-full h-full object-contain"
+                        preload="none"
+                        onLoadedData={() => setIsVideoReady(true)}
+                        onPlaying={() => setIsVideoReady(true)}
+                        className={`relative z-[1] w-full h-full object-contain transition-opacity duration-200 ${
+                          isVideoReady ? 'opacity-100' : 'opacity-0'
+                        }`}
                       />
 
                       {/* Bisel interior sutil para reforzar la profundidad sobre el video */}
