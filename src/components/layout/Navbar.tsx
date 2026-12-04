@@ -207,7 +207,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   transition={
                     shouldSkipEntrance
                       ? { duration: 0 }
-                      : { duration: 0.42, delay: 0.36, ease: [0.22, 1, 0.36, 1] }
+                      : { duration: 0.52, delay: 0.68, ease: [0.22, 1, 0.36, 1] }
                   }
                   style={{ borderRadius: '9999px' }}
                   onAnimationComplete={() => {
@@ -231,21 +231,23 @@ export const Navbar: React.FC<NavbarProps> = ({
             {isPlayingEntrance && (
               <motion.span
                 aria-hidden="true"
-                initial={{ left: '22%', width: '48px', opacity: 0 }}
+                initial={{ left: '18%', width: '64px', opacity: 0 }}
                 animate={{
-                  left: ['22%', '62%', '88%'],
-                  width: ['48px', '140px', '32px'],
+                  left: ['18%', '58%', '86%'],
+                  width: ['64px', '190px', '48px'],
                   opacity: [0, 1, 1, 0],
                 }}
                 transition={{
-                  duration: 0.65,
-                  times: [0, 0.2, 0.82, 1],
+                  duration: 1.25,
+                  times: [0, 0.2, 0.84, 1],
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                className="hidden md:block absolute bottom-1 h-[1.5px] rounded-full pointer-events-none z-20"
+                className="hidden md:block absolute bottom-0.5 h-[3px] rounded-full pointer-events-none z-20"
                 style={{
-                  background: 'linear-gradient(90deg, transparent 0%, #E10600 20%, #FF6A13 65%, #FFB020 100%)',
-                  boxShadow: '0 0 10px rgba(255,106,19,0.75), 0 0 4px rgba(255,176,32,0.85)',
+                  background:
+                    'linear-gradient(90deg, transparent 0%, #E10600 18%, #FF6A13 62%, #FFD166 100%)',
+                  boxShadow:
+                    '0 0 18px rgba(255,106,19,0.95), 0 0 8px rgba(255,176,32,0.95), 0 0 3px rgba(255,255,255,0.65)',
                 }}
               />
             )}

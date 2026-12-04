@@ -239,6 +239,8 @@ export function App() {
       <NavigationPreloaderProvider>
         {/* Pantalla de Carga Inicial con el Dado */}
         <Loader
+          durationMs={950}
+          holdMs={80}
           onReadyToNavigate={resetInitialScroll}
           onComplete={() => setLoaderComplete(true)}
         />

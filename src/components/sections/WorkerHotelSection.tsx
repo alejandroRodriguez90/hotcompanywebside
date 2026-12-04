@@ -119,74 +119,13 @@ export const WorkerHotelSection: React.FC = () => {
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 xl:gap-8 items-center">
-          {/* ── Columna izquierda: Hoteles (superior) + CTA Worker (mitad izquierda) ── */}
+          {/* ── Columna izquierda: Workers + aviso +18 + CTA Worker ── */}
           <motion.div
             initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-40px' }}
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-4 relative z-20 flex flex-col items-start gap-5"
-          >
-            <div className="inline-flex items-center gap-2 rounded-full bg-amber-50 border border-amber-300/60 px-3.5 py-1">
-              <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#F59E0B] animate-pulse" />
-              <span className="font-mono text-[10px] font-semibold tracking-widest uppercase text-[#B45309]">
-                {HOTELS_SECTION_CONTENT.badge}
-              </span>
-            </div>
-
-            <div>
-              <h2
-                className="font-display font-extrabold tracking-tight text-[#0B0B0E] mb-3"
-                style={{ fontSize: 'clamp(1.55rem, 2.2vw + 0.45rem, 2.25rem)', lineHeight: 1.12 }}
-              >
-                <span
-                  className="block bg-clip-text text-transparent"
-                  style={{
-                    backgroundImage: 'linear-gradient(90deg, #D97706 0%, #EA580C 58%, #DC2626 100%)',
-                  }}
-                >
-                  {HOTELS_SECTION_CONTENT.titleHighlight}
-                </span>
-                <span className="block mt-1 text-[#0B0B0E]">{HOTELS_SECTION_CONTENT.titleRest}</span>
-              </h2>
-
-              <p className="font-sans text-sm text-[#3A3532] leading-relaxed">
-                {HOTELS_SECTION_CONTENT.subtitle}
-              </p>
-            </div>
-
-            <RolePointsGrid points={HOTELS_SECTION_CONTENT.points} variant="hotel" />
-
-            {/* CTA Worker ubicado en la mitad del lado izquierdo */}
-            <div className="pt-1 w-full sm:w-auto">
-              <GlossyButton
-                theme="worker"
-                size="lg"
-                onClick={() => navigateWithLoader(WORKERS_SECTION_CONTENT.ctaHref)}
-                icon={
-                  <ArrowRight
-                    className="w-4 h-4 text-white transition-transform duration-200 group-hover:translate-x-0.5"
-                    strokeWidth={2}
-                  />
-                }
-              >
-                {WORKERS_SECTION_CONTENT.ctaLabel}
-              </GlossyButton>
-            </div>
-          </motion.div>
-
-          {/* ── Centro: Carrusel fluido de 10 imágenes en diálogo con ambos lados ── */}
-          <div className="lg:col-span-4 relative z-10 flex items-center justify-center mt-6 mb-16 sm:mt-8 sm:mb-24 lg:my-0 lg:-mx-16 xl:-mx-20">
-            <PulseOrbit images={ORBIT_IMAGES} />
-          </div>
-
-          {/* ── Columna derecha: Workers + aviso +18 + CTA Hotel (inferior derecha) ── */}
-          <motion.div
-            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-40px' }}
-            transition={{ duration: 0.5, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-4 relative z-20 flex flex-col items-start gap-5 pt-4 sm:pt-6 lg:pt-0"
           >
             <div className="inline-flex items-center gap-2 rounded-full bg-orange-50 border border-orange-300/60 px-3.5 py-1">
               <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#E10600] animate-pulse" />
@@ -224,6 +163,67 @@ export const WorkerHotelSection: React.FC = () => {
                 <p className="font-sans leading-relaxed">{WORKERS_SECTION_CONTENT.notice}</p>
               </div>
             )}
+
+            {/* CTA Worker ubicado en la parte inferior izquierda */}
+            <div className="pt-1 w-full sm:w-auto">
+              <GlossyButton
+                theme="worker"
+                size="lg"
+                onClick={() => navigateWithLoader(WORKERS_SECTION_CONTENT.ctaHref)}
+                icon={
+                  <ArrowRight
+                    className="w-4 h-4 text-white transition-transform duration-200 group-hover:translate-x-0.5"
+                    strokeWidth={2}
+                  />
+                }
+              >
+                {WORKERS_SECTION_CONTENT.ctaLabel}
+              </GlossyButton>
+            </div>
+          </motion.div>
+
+          {/* ── Centro: Carrusel fluido de 10 imágenes en diálogo con ambos lados ── */}
+          <div className="lg:col-span-4 relative z-10 flex items-center justify-center mt-6 mb-16 sm:mt-8 sm:mb-24 lg:my-0 lg:-mx-16 xl:-mx-20">
+            <PulseOrbit images={ORBIT_IMAGES} />
+          </div>
+
+          {/* ── Columna derecha: Hoteles + CTA Hotel (inferior derecha) ── */}
+          <motion.div
+            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-40px' }}
+            transition={{ duration: 0.5, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-4 relative z-20 flex flex-col items-start gap-5 pt-4 sm:pt-6 lg:pt-0"
+          >
+            <div className="inline-flex items-center gap-2 rounded-full bg-amber-50 border border-amber-300/60 px-3.5 py-1">
+              <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#F59E0B] animate-pulse" />
+              <span className="font-mono text-[10px] font-semibold tracking-widest uppercase text-[#B45309]">
+                {HOTELS_SECTION_CONTENT.badge}
+              </span>
+            </div>
+
+            <div>
+              <h2
+                className="font-display font-extrabold tracking-tight text-[#0B0B0E] mb-3"
+                style={{ fontSize: 'clamp(1.55rem, 2.2vw + 0.45rem, 2.25rem)', lineHeight: 1.12 }}
+              >
+                <span
+                  className="block bg-clip-text text-transparent"
+                  style={{
+                    backgroundImage: 'linear-gradient(90deg, #D97706 0%, #EA580C 58%, #DC2626 100%)',
+                  }}
+                >
+                  {HOTELS_SECTION_CONTENT.titleHighlight}
+                </span>
+                <span className="block mt-1 text-[#0B0B0E]">{HOTELS_SECTION_CONTENT.titleRest}</span>
+              </h2>
+
+              <p className="font-sans text-sm text-[#3A3532] leading-relaxed">
+                {HOTELS_SECTION_CONTENT.subtitle}
+              </p>
+            </div>
+
+            <RolePointsGrid points={HOTELS_SECTION_CONTENT.points} variant="hotel" />
 
             {/* CTA Hotel ubicado en la parte inferior derecha */}
             <div className="pt-1 w-full sm:w-auto lg:self-end">
