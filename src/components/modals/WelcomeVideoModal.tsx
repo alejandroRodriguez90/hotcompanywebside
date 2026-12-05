@@ -414,7 +414,7 @@ export const WelcomeVideoModal: React.FC<WelcomeVideoModalProps> = ({ isOpen, on
             transition={{ duration: reducedMotion ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
             onMouseLeave={() => setShowAudioControl(false)}
-            className="relative w-[96vw] max-w-[560px] sm:max-w-[610px] md:max-w-[650px] rounded-[30px] overflow-hidden outline-none"
+            className="relative w-[93vw] max-w-[520px] sm:w-[96vw] sm:max-w-[610px] md:max-w-[650px] rounded-[30px] overflow-hidden outline-none"
             style={{
               backdropFilter: 'blur(28px) saturate(180%)',
               WebkitBackdropFilter: 'blur(28px) saturate(180%)',
@@ -481,7 +481,7 @@ export const WelcomeVideoModal: React.FC<WelcomeVideoModalProps> = ({ isOpen, on
             )}
 
             {/* Contenedor interior vertical ampliado con margen interno limpio */}
-            <div className="relative z-10 max-h-[96dvh] overflow-y-auto overscroll-contain p-3 sm:p-4">
+            <div className="relative z-10 max-h-[96dvh] overflow-y-auto overscroll-contain p-2.5 sm:p-4">
               {ageStatus === 'underage' ? (
                 /* Pantalla de advertencia con ícono 3D por acceso denegado (+18): sin botones ni enlaces */
                 <div className="py-10 sm:py-12 px-4 flex flex-col items-center text-center">
@@ -506,7 +506,7 @@ export const WelcomeVideoModal: React.FC<WelcomeVideoModalProps> = ({ isOpen, on
                 <>
                   {/* Encabezado centrado, limpio y sin colisión con el botón X */}
                   <div
-                    className={`mb-3 sm:mb-3.5 text-center ${ageStatus === 'verified' ? 'px-10' : ''
+                    className={`mb-2.5 sm:mb-3.5 text-center ${ageStatus === 'verified' ? 'px-10' : ''
                       }`}
                   >
                     <div className="flex items-center justify-center gap-2 mb-1.5">
@@ -566,7 +566,7 @@ export const WelcomeVideoModal: React.FC<WelcomeVideoModalProps> = ({ isOpen, on
                           setShowAudioControl(false);
                         }
                       }}
-                      className="relative w-full h-[min(62dvh,620px)] sm:h-[min(65dvh,680px)] rounded-[19px] overflow-hidden bg-black border border-white/15"
+                      className="relative w-full h-[min(58dvh,580px)] sm:h-[min(65dvh,680px)] rounded-[19px] overflow-hidden bg-black border border-white/15"
                     >
                       {/* Capa <img> real de alta prioridad para LCP instantáneo */}
                       <img
@@ -649,7 +649,7 @@ export const WelcomeVideoModal: React.FC<WelcomeVideoModalProps> = ({ isOpen, on
 
                   {/* Botones glassmorphism: filtro de edad inicial -> roles activos sin navegación */}
                   {ageStatus === 'pending' ? (
-                    <div className="relative z-10 flex flex-col gap-2.5 mt-4">
+                    <div className="relative z-10 flex flex-col gap-2 mt-3.5 sm:gap-2.5 sm:mt-4">
                       <SoftGlossyRoleButton
                         roleTheme="worker"
                         onClick={() => setAgeStatus('verified')}
@@ -670,7 +670,7 @@ export const WelcomeVideoModal: React.FC<WelcomeVideoModalProps> = ({ isOpen, on
                       </SoftGlossyRoleButton>
                     </div>
                   ) : (
-                    <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-4">
+                    <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3.5 sm:gap-2.5 sm:mt-4">
                       <SoftGlossyRoleButton
                         roleTheme="worker"
                         onClick={() => handleRoleNavigation('/registro?tipo=worker')}
@@ -699,7 +699,7 @@ export const WelcomeVideoModal: React.FC<WelcomeVideoModalProps> = ({ isOpen, on
                   )}
 
                   {/* Barra inferior: botones de tiendas visualmente activos sin navegación */}
-                  <div className="relative z-10 mt-3.5 pt-3 border-t border-white/[0.10] flex flex-wrap items-center justify-center gap-2">
+                  <div className="relative z-10 mt-3 pt-2.5 sm:mt-3.5 sm:pt-3 border-t border-white/[0.10] flex flex-wrap items-center justify-center gap-2">
                     {[
                       { id: 'appstore', label: 'App Store', icon: <AppStoreIcon size={14} /> },
                       { id: 'googleplay', label: 'Google Play', icon: <GooglePlayIcon size={14} /> },

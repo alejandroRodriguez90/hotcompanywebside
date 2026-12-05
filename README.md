@@ -52,7 +52,7 @@ hotcompany.webside/
 │   ├── _redirects              # Redirects de Netlify (301 términos + fallback SPA)
 │   ├── _headers                # Cabeceras de seguridad y CSP por ruta (Netlify)
 │   ├── brand/                  # Activos de marca
-│   │   └── logo.jpeg           # Logo principal (dado 3D, fondo negro)
+│   │   └── logo.webp           # Logo principal azul (HotCompany_LogoAzul.png optimizado, dado 3D)
 │   ├── images/
 │   │   └── carousel/           # Imágenes del carrusel (HC1.webp ... HC6.webp)
 │   ├── videos/                 # Videos para el Hero
@@ -67,7 +67,7 @@ hotcompany.webside/
 │   ├── favicon-32.png          # Favicon 32×32
 │   ├── favicon-192.png         # Favicon 192×192
 │   ├── apple-touch-icon.png    # Apple Touch Icon 180×180
-│   ├── og-image.png            # Open Graph
+│   ├── og-image.png            # Open Graph 1200×630 (logo azul)
 │   ├── robots.txt              # Reglas de indexación
 │   ├── sitemap.xml             # Mapa del sitio canónico
 │   └── .htaccess               # Configuración Apache principal (SPA, compresión, caché, seguridad)

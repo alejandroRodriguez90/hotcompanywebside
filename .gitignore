@@ -34,4 +34,6 @@ hotcompanywebside-dist.zip
 *.njsproj
 *.sln
 *.sw?
-hotcompany-dist*.zip
+
+# Local archives / deployment deliverables
+*.zip
