@@ -11,7 +11,7 @@ export const Terms: React.FC = () => {
   return (
     <LegalPage
       document={TERMS_AND_CONDITIONS}
-      badge="Términos del Servicio · HOT COMPANY S.A.S."
+      badge="Términos del Servicio · HOT COMPANY"
       titlePrefix="Términos y Condiciones"
       titleHighlight="de Uso"
       description="Términos y Condiciones que regulan el acceso, registro y utilización de la plataforma APP HC."

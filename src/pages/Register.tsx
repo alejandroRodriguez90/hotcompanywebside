@@ -10,7 +10,7 @@ export const Register: React.FC = () => {
 
   useEffect(() => {
     scrollToTop({ immediate: true });
-    document.title = 'Registro | HOT COMPANY S.A.S.';
+    document.title = 'Registro | HOT COMPANY';
   }, []);
 
   return (

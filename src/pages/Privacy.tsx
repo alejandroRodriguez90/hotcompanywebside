@@ -14,7 +14,7 @@ export const Privacy: React.FC = () => {
       badge="Habeas Data · Ley 1581 de 2012"
       titlePrefix="Política de Privacidad y"
       titleHighlight="Tratamiento de Datos Personales"
-      description="Política de Privacidad y Tratamiento de Datos Personales de HOT COMPANY S.A.S."
+      description="Política de Privacidad y Tratamiento de Datos Personales de HOT COMPANY"
     />
   );
 };

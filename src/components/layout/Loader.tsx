@@ -231,7 +231,7 @@ export const Loader: React.FC<LoaderProps> = ({
               Hot Company
             </p>
             <p className="font-mono text-[10px] text-[#FF6A13] tracking-widest uppercase mt-1">
-              S.A.S. · Plataforma Digital
+              Plataforma Digital
             </p>
           </motion.div>
 

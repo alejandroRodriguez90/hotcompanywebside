@@ -130,7 +130,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   ? 'md:opacity-100 md:translate-y-0 md:pointer-events-auto'
                   : 'md:opacity-0 md:-translate-y-3 md:pointer-events-none'
               }`}
-              aria-label="HOT COMPANY S.A.S. — Ir al inicio"
+              aria-label="HOT COMPANY — Ir al inicio"
             >
               <div
                 className="relative w-[34px] h-[34px] rounded-2xl overflow-hidden flex items-center justify-center flex-shrink-0 transition-all duration-300 group-hover:shadow-[0_0_18px_rgba(255,106,19,0.5)]"
@@ -147,9 +147,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               <div className="flex flex-col leading-none">
                 <span className="font-display font-semibold text-sm lg:text-[16.5px] tracking-[0.14em] lg:tracking-[0.18em] text-[#F5F1EC] group-hover:text-white transition-colors uppercase whitespace-nowrap">
                   Hot Company
-                </span>
-                <span className="font-mono text-[10px] text-[#FF6A13] tracking-widest mt-0.5">
-                  S.A.S.
                 </span>
               </div>
             </a>

@@ -43,9 +43,9 @@ export interface LegalDocument {
 export const PRIVACY_POLICY: LegalDocument = {
   slug: 'privacidad',
   title: 'Política de Privacidad y Tratamiento de Datos Personales',
-  metaTitle: 'Política de Privacidad | HOT COMPANY S.A.S.',
+  metaTitle: 'Política de Privacidad | HOT COMPANY',
   metaDescription:
-    'Política de privacidad y tratamiento de datos personales de HOT COMPANY S.A.S. conforme a la Ley 1581 de 2012 de Colombia.',
+    'Política de privacidad y tratamiento de datos personales de HOT COMPANY conforme a la Ley 1581 de 2012 de Colombia.',
   updatedAt: '2026',
   sections: [
     {
@@ -311,9 +311,9 @@ export const PRIVACY_POLICY: LegalDocument = {
 export const TERMS_AND_CONDITIONS: LegalDocument = {
   slug: 'terminos-y-condiciones',
   title: 'Términos y Condiciones de Uso',
-  metaTitle: 'Términos y Condiciones | HOT COMPANY S.A.S.',
+  metaTitle: 'Términos y Condiciones | HOT COMPANY',
   metaDescription:
-    'Términos y condiciones de uso de la plataforma APP HC de HOT COMPANY S.A.S. en Colombia.',
+    'Términos y condiciones de uso de la plataforma APP HC de HOT COMPANY en Colombia.',
   updatedAt: '2026',
   sections: [
     {

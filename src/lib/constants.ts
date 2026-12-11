@@ -58,7 +58,7 @@ const WHATSAPP_NUMBER = '573126611763';
 export const SITE_URL = 'https://hotcompany.app';
 
 export const COMPANY_INFO = {
-  name: 'HOT COMPANY S.A.S.',
+  name: 'HOT COMPANY',
   nit: '901.188.234-2',
   siteUrl: SITE_URL,
   city: 'Bogotá D. C., Colombia',
@@ -68,7 +68,7 @@ export const COMPANY_INFO = {
   phoneTel: '+573126611763',
   phoneHref: 'tel:+573126611763',
   whatsappNumber: WHATSAPP_NUMBER,
-  whatsappUrl: `https://wa.me/${WHATSAPP_NUMBER}?text=Hola%2C%20me%20interesa%20conocer%20m%C3%A1s%20sobre%20los%20servicios%20de%20Hot%20Company%20S.A.S.`,
+  whatsappUrl: `https://wa.me/${WHATSAPP_NUMBER}?text=Hola%2C%20me%20interesa%20conocer%20m%C3%A1s%20sobre%20los%20servicios%20de%20Hot%20Company.`,
   whatsappUrlWorker: `https://wa.me/${WHATSAPP_NUMBER}?text=${WHATSAPP_WORKER_MSG}`,
   whatsappUrlHotel: `https://wa.me/${WHATSAPP_NUMBER}?text=${WHATSAPP_HOTEL_MSG}`,
   whatsappUrlHotelDemo: `https://wa.me/${WHATSAPP_NUMBER}?text=${WHATSAPP_DEMO_MSG}`,
@@ -79,7 +79,7 @@ export const COMPANY_INFO = {
     { code: '4791', desc: 'Comercio al por menor por Internet' },
   ],
   legalDisclaimer:
-    'HOT COMPANY S.A.S. es una plataforma digital de intermediación. El acuerdo, tarifas y pago se realizan directamente entre el usuario y el prestador de servicios independiente, sin intermediación financiera por parte de la plataforma.',
+    'HOT COMPANY es una plataforma digital de intermediación. El acuerdo, tarifas y pago se realizan directamente entre el usuario y el prestador de servicios independiente, sin intermediación financiera por parte de la plataforma.',
 };
 
 export const NAV_LINKS: NavLink[] = [

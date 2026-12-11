@@ -666,7 +666,7 @@ export const RegisterForm: React.FC = () => {
 
     // Respaldo por WhatsApp si la base de la API no está configurada
     if (!API_BASE_URL) {
-      const waMessage = `Hola HOT COMPANY S.A.S., deseo registrarme como ${formData.role} en la plataforma.\n\n*Usuario:* ${formData.username.trim()}\n*Correo:* ${formData.email.trim().toLowerCase()}`;
+      const waMessage = `Hola HOT COMPANY, deseo registrarme como ${formData.role} en la plataforma.\n\n*Usuario:* ${formData.username.trim()}\n*Correo:* ${formData.email.trim().toLowerCase()}`;
       const waUrl = `https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(waMessage)}`;
 
       setFallbackWaUrl(waUrl);
@@ -890,7 +890,7 @@ export const RegisterForm: React.FC = () => {
   };
 
   const getWaPrefilledUrl = () => {
-    const waMessage = `Hola HOT COMPANY S.A.S., intento registrarme como ${formData.role} desde la web.\n\n*Usuario:* ${formData.username.trim()}\n*Correo:* ${formData.email.trim().toLowerCase()}`;
+    const waMessage = `Hola HOT COMPANY, intento registrarme como ${formData.role} desde la web.\n\n*Usuario:* ${formData.username.trim()}\n*Correo:* ${formData.email.trim().toLowerCase()}`;
     return `https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(waMessage)}`;
   };
 

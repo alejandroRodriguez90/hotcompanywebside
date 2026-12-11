@@ -144,7 +144,7 @@ export const HowItWorks: React.FC = () => {
         >
           <p className="font-sans text-xs sm:text-sm text-[#A89F98] leading-relaxed">
             <span className="text-[#FFB020] font-semibold">Aviso de operación:</span>{' '}
-            HOT COMPANY S.A.S. facilita el contacto y la visibilidad. El acuerdo de servicio, tarifas y pago
+            HOT COMPANY facilita el contacto y la visibilidad. El acuerdo de servicio, tarifas y pago
             se realizan directamente entre el usuario y el prestador independiente, sin intermediación
             financiera por parte de la plataforma.
           </p>
