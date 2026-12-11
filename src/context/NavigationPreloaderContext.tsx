@@ -158,6 +158,7 @@ export const NavigationPreloaderProvider: React.FC<{ children: React.ReactNode }
   );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useNavigateWithLoader(): NavigationPreloaderContextValue {
   const ctx = useContext(NavigationPreloaderContext);
   if (!ctx) {
