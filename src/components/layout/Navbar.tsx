@@ -1,12 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import { Menu, X } from 'lucide-react';
-import { NAV_LINKS } from '../../lib/constants';
+import { Menu, X, ChevronDown } from 'lucide-react';
+import { NAV_LINKS, APP_STORES } from '../../lib/constants';
 import { useScrollDirection } from '../../hooks/useScrollDirection';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { scrollToSectionAnchor } from '../../lib/scroll';
 import { RegisterGlassCta } from '../ui/RegisterGlassCta';
+import { StoreIcon } from '../ui/StoreIcons';
 import { useNavigateWithLoader } from '../../context/NavigationPreloaderContext';
 
 // Garantiza que la animación de entrada "cometa -> botón" ocurra una sola vez por carga de página.
@@ -29,7 +30,10 @@ export const Navbar: React.FC<NavbarProps> = ({
   const { pathname } = useLocation();
   const { isAtTop } = useScrollDirection(12);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [downloadOpen, setDownloadOpen] = useState(false);
+  const [mobileDownloadOpen, setMobileDownloadOpen] = useState(false);
   const [isOverLight, setIsOverLight] = useState(false);
+  const downloadWrapperRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
   const [entranceDone, setEntranceDone] = useState(() => hasPlayedEntrance || reducedMotion);
 
@@ -105,7 +109,41 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   useEffect(() => {
     setMobileMenuOpen(false);
+    setDownloadOpen(false);
+    setMobileDownloadOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) {
+      setMobileDownloadOpen(false);
+    }
+  }, [mobileMenuOpen]);
+
+  useEffect(() => {
+    if (!downloadOpen) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (
+        downloadWrapperRef.current &&
+        !downloadWrapperRef.current.contains(event.target as Node)
+      ) {
+        setDownloadOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setDownloadOpen(false);
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [downloadOpen]);
 
   return (
     <>
@@ -153,29 +191,132 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             {/* Desktop Links — Isla dinámica glassmorphism exclusiva para los enlaces (siempre fija al hacer scroll) */}
             <div
-              className={`hidden md:flex items-center justify-center gap-0.5 xl:gap-1 md:justify-self-center nav-glass-island rounded-full px-2 py-1 lg:px-2.5 lg:py-1 max-w-full pointer-events-auto ${
-                isOverLight ? 'nav-glass-island--light' : ''
-              }`}
+              ref={downloadWrapperRef}
+              className="hidden md:flex md:justify-self-center relative max-w-full pointer-events-auto"
             >
-              {NAV_LINKS.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  onClick={(e) => { e.preventDefault(); handleLinkClick(link.href); }}
-                  className={`relative z-10 px-2 lg:px-3 xl:px-3.5 py-1.5 text-[11px] lg:text-[13px] xl:text-sm font-medium transition-colors duration-200 group rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A13] whitespace-nowrap ${
+              <div
+                className={`flex items-center justify-center gap-0.5 xl:gap-1 nav-glass-island rounded-full px-2 py-1 lg:px-2.5 lg:py-1 max-w-full ${
+                  isOverLight ? 'nav-glass-island--light' : ''
+                }`}
+              >
+                {NAV_LINKS.map((link) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setDownloadOpen(false);
+                      handleLinkClick(link.href);
+                    }}
+                    className={`relative z-10 px-2 lg:px-3 xl:px-3.5 py-1.5 text-[11px] lg:text-[13px] xl:text-sm font-medium transition-colors duration-200 group rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A13] whitespace-nowrap ${
+                      isOverLight
+                        ? 'text-[#0B0B0E]/90 hover:text-[#0B0B0E]'
+                        : 'text-[#B8AFA8] hover:text-[#F5F1EC]'
+                    }`}
+                  >
+                    <span className="relative z-10">{link.label}</span>
+                    {/* animated underline */}
+                    <span
+                      aria-hidden="true"
+                      className="absolute bottom-1 left-2 right-2 lg:left-3 lg:right-3 xl:left-3.5 xl:right-3.5 h-[1.5px] rounded-full bg-gradient-to-r from-[#E10600] to-[#FFB020] scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left"
+                    />
+                  </a>
+                ))}
+
+                <span
+                  aria-hidden="true"
+                  className={`relative z-10 h-4 w-px mx-0.5 lg:mx-1 transition-colors duration-200 ${
+                    isOverLight ? 'bg-[#0B0B0E]/15' : 'bg-white/15'
+                  }`}
+                />
+
+                <button
+                  type="button"
+                  onClick={() => setDownloadOpen((v) => !v)}
+                  aria-expanded={downloadOpen}
+                  aria-haspopup="menu"
+                  aria-controls="navbar-download-menu"
+                  className={`relative z-10 inline-flex items-center gap-1 px-2 lg:px-3 xl:px-3.5 py-1.5 text-[11px] lg:text-[13px] xl:text-sm font-medium transition-colors duration-200 group rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A13] whitespace-nowrap ${
                     isOverLight
-                      ? 'text-[#0B0B0E]/90 hover:text-[#0B0B0E]'
-                      : 'text-[#B8AFA8] hover:text-[#F5F1EC]'
+                      ? downloadOpen
+                        ? 'text-[#0B0B0E]'
+                        : 'text-[#0B0B0E]/90 hover:text-[#0B0B0E]'
+                      : downloadOpen
+                        ? 'text-[#F5F1EC]'
+                        : 'text-[#B8AFA8] hover:text-[#F5F1EC]'
                   }`}
                 >
-                  <span className="relative z-10">{link.label}</span>
-                  {/* animated underline */}
+                  <span className="relative z-10">Descargar</span>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className={`relative z-10 w-3.5 h-3.5 transition-transform duration-200 ${
+                      downloadOpen ? 'rotate-180' : ''
+                    }`}
+                  />
                   <span
                     aria-hidden="true"
-                    className="absolute bottom-1 left-2 right-2 lg:left-3 lg:right-3 xl:left-3.5 xl:right-3.5 h-[1.5px] rounded-full bg-gradient-to-r from-[#E10600] to-[#FFB020] scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left"
+                    className={`absolute bottom-1 left-2 right-2 lg:left-3 lg:right-3 xl:left-3.5 xl:right-3.5 h-[1.5px] rounded-full bg-gradient-to-r from-[#E10600] to-[#FFB020] transition-transform duration-300 origin-left ${
+                      downloadOpen ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
+                    }`}
                   />
-                </a>
-              ))}
+                </button>
+              </div>
+
+              <AnimatePresence>
+                {downloadOpen && (
+                  <motion.div
+                    id="navbar-download-menu"
+                    role="menu"
+                    aria-label="Descargar aplicación"
+                    initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: -6, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.98 }}
+                    transition={{ duration: reducedMotion ? 0 : 0.16, ease: [0.22, 1, 0.36, 1] }}
+                    className={`top-[calc(100%+10px)] right-0 w-60 p-1.5 z-50 nav-glass-island nav-glass-dropdown ${
+                      isOverLight ? 'nav-glass-island--light' : ''
+                    }`}
+                  >
+                    {APP_STORES.map((store) => (
+                      <a
+                        key={store.id}
+                        role="menuitem"
+                        href={store.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={store.ariaLabel}
+                        onClick={() => setDownloadOpen(false)}
+                        className={`relative z-10 flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A13] ${
+                          isOverLight
+                            ? 'text-[#0B0B0E] hover:bg-black/[0.07]'
+                            : 'text-[#F5F1EC] hover:bg-white/[0.10]'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2.5 min-w-0">
+                          <StoreIcon
+                            storeId={store.id}
+                            size={18}
+                            className={
+                              store.id === 'appstore'
+                                ? isOverLight
+                                  ? 'shrink-0 text-[#0B0B0E]'
+                                  : 'shrink-0 text-[#F5F1EC]'
+                                : 'shrink-0'
+                            }
+                          />
+                          <span className="text-sm font-medium truncate">{store.name}</span>
+                        </span>
+                        <span
+                          className={`text-[11px] font-mono ${
+                            isOverLight ? 'text-[#0B0B0E]/65' : 'text-[#B8AFA8]'
+                          }`}
+                        >
+                          {store.platform}
+                        </span>
+                      </a>
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
             {/* Desktop CTA — entrada cometa -> cápsula full glossy con latido "lub-dub" (solo en #inicio; se oculta al hacer scroll) */}
@@ -277,7 +418,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             animate={{ opacity: 1, clipPath: 'circle(160% at calc(100% - 40px) 36px)' }}
             exit={{ opacity: 0, clipPath: 'circle(0% at calc(100% - 40px) 36px)' }}
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 z-40 glass-strong flex flex-col pt-24 pb-10 px-6 sm:px-10 md:hidden"
+            className="fixed inset-0 z-40 glass-strong flex flex-col pt-24 pb-10 px-6 sm:px-10 md:hidden overflow-y-auto"
           >
             <nav className="flex flex-col gap-2 my-auto" aria-label="Menú móvil">
               {NAV_LINKS.map((link, idx) => (
@@ -294,6 +435,64 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <span className="font-mono text-xs text-[#A89F98]">0{idx + 1}</span>
                 </motion.a>
               ))}
+              <div className="border-b border-white/[0.08]">
+                <button
+                  type="button"
+                  onClick={() => setMobileDownloadOpen((v) => !v)}
+                  aria-expanded={mobileDownloadOpen}
+                  aria-controls="mobile-download-stores"
+                  className="w-full flex items-center justify-between py-4 text-2xl font-display font-semibold text-[#F5F1EC] hover:text-[#FF6A13] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A13] rounded-lg"
+                >
+                  <span>Descargar</span>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className={`w-5 h-5 text-[#A89F98] transition-transform duration-200 ${
+                      mobileDownloadOpen ? 'rotate-180 text-[#FF6A13]' : ''
+                    }`}
+                  />
+                </button>
+                <AnimatePresence initial={false}>
+                  {mobileDownloadOpen && (
+                    <motion.div
+                      id="mobile-download-stores"
+                      initial={reducedMotion ? { opacity: 1 } : { opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={reducedMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                      transition={{ duration: reducedMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
+                      className="overflow-hidden"
+                    >
+                      <div className="flex flex-col gap-2 pb-4">
+                        {APP_STORES.map((store) => (
+                          <a
+                            key={store.id}
+                            href={store.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={store.ariaLabel}
+                            onClick={() => {
+                              setMobileDownloadOpen(false);
+                              setMobileMenuOpen(false);
+                            }}
+                            className="flex items-center justify-between px-4 py-3 rounded-xl bg-white/[0.05] border border-white/10 text-[#F5F1EC] hover:bg-white/[0.1] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A13]"
+                          >
+                            <span className="flex items-center gap-3">
+                              <StoreIcon
+                                storeId={store.id}
+                                size={20}
+                                className={store.id === 'appstore' ? 'shrink-0 text-[#F5F1EC]' : 'shrink-0'}
+                              />
+                              <span className="text-base font-medium">{store.name}</span>
+                            </span>
+                            <span className="font-mono text-xs text-[#A89F98]">
+                              {store.platform}
+                            </span>
+                          </a>
+                        ))}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
               {showRegisterCta && (
                 <div className="pt-6">
                   <RegisterGlassCta

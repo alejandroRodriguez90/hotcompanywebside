@@ -76,3 +76,22 @@ export const AppGalleryIcon: React.FC<StoreIconProps> = ({
     />
   </svg>
 );
+
+export type StoreId = 'appstore' | 'googleplay' | 'appgallery';
+
+/**
+ * Renderiza el ícono oficial correspondiente a cada tienda.
+ */
+export const StoreIcon: React.FC<StoreIconProps & { storeId: StoreId }> = ({
+  storeId,
+  ...props
+}) => {
+  switch (storeId) {
+    case 'appstore':
+      return <AppStoreIcon {...props} />;
+    case 'googleplay':
+      return <GooglePlayIcon {...props} />;
+    case 'appgallery':
+      return <AppGalleryIcon {...props} />;
+  }
+};

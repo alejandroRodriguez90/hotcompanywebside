@@ -90,6 +90,42 @@ export const NAV_LINKS: NavLink[] = [
   { label: 'Contacto', href: '#contacto' },
 ];
 
+export interface AppStoreLink {
+  id: 'appstore' | 'googleplay' | 'appgallery';
+  eyebrow: string;
+  name: string;
+  platform: string;
+  href: string;
+  ariaLabel: string;
+}
+
+export const APP_STORES: AppStoreLink[] = [
+  {
+    id: 'appstore',
+    eyebrow: 'Download on the',
+    name: 'App Store',
+    platform: 'iOS',
+    href: 'https://www.apple.com/app-store/',
+    ariaLabel: 'Descargar en App Store',
+  },
+  {
+    id: 'googleplay',
+    eyebrow: 'GET IT ON',
+    name: 'Google Play',
+    platform: 'Android',
+    href: 'https://play.google.com/store',
+    ariaLabel: 'Descargar en Google Play',
+  },
+  {
+    id: 'appgallery',
+    eyebrow: 'AVAILABLE ON',
+    name: 'AppGallery',
+    platform: 'Huawei',
+    href: 'https://appgallery.huawei.com/',
+    ariaLabel: 'Descargar en Huawei AppGallery',
+  },
+];
+
 export const HERO_CONTENT = {
   // TODO: aprobación del equipo
   tag: 'Plataforma privada · Red verificada',
